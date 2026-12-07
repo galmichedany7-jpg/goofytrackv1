@@ -1383,6 +1383,13 @@ const garagePatches = [
     replace: '(0,i.gn)(this,we,"f").update(t,!!window.ApexMusic?.allowed("garage"),(0,i.gn)(this,Ge,"f"))',
   },
   {
+    // 2.30: the car drawn in the middle of the space the panels leave free (window.apexGarageShift, a fraction of
+    // the screen width, set by apex-screens.js): the view is shifted, the camera and its controls stay as they are
+    name: 'the garage car beside the panels',
+    find: 'update(t){null!=(0,i.gn)(this,Yn,"f")&&',
+    replace: 'update(t){(()=>{const c=(0,i.gn)(this,Qn,"f"),g=+window.apexGarageShift||0,o=c.view&&c.view.enabled?c.view.offsetX:0,x=Math.abs(g+o)<1e-4?-g:o+(-g-o)*Math.min(1,8*t);(c.view&&c.view.enabled&&c.view.offsetX===x)||c.setViewOffset(1,1,x,0,1,1)})(),null!=(0,i.gn)(this,Yn,"f")&&',
+  },
+  {
     name: 'garage Save saves the car, without the name and flag window',
     find: 'v.addEventListener("click",(()=>{a.playUIClick(),(0,i.gn)(this,jn,"f").classList.add("hidden"),(0,i.gn)(this,Wn,"m",he).call(this,(0,i.gn)(this,ne,"f"),(0,i.gn)(this,ie,"f"),(0,i.gn)(this,se,"f"),(()=>{(0,i.gn)(this,jn,"f").classList.remove("hidden"),(0,i.gn)(this,Wn,"m",pe).call(this)}))}))',
     replace: 'v.addEventListener("click",(()=>{a.playUIClick(),(0,i.gn)(this,Wn,"m",pe).call(this)}))',

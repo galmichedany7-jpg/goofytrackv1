@@ -289,6 +289,7 @@
     back.innerHTML = '<img class="button-icon" src="images/back.svg" alt=""> ';
     back.append(document.createTextNode(tr('Retour', 'Back')));
     back.addEventListener('click', close);
+    el(top, 'span', 'apex-header-title', tr('BOUTIQUE', 'SHOP'));   // 2.30: the header of every page (apex-theme.css)
     const e = eco();
     const wallet = el(top, 'div', 'wallet');
     if (e != null) {
