@@ -6,7 +6,7 @@
 //   GET  /leaderboard?trackId=&skip=&amount=&userTokenHash=     a page of the board, and the player's own entry
 //   GET  /leaderboardUserEntry?trackId=&userTokenHash=          the player's own entry, or null
 //   GET  /recordings?ids=1,2                                    runs to replay (ghosts, "Watch")
-//   POST /leaderboard   userToken, userTokenHash, nickname, countryCode, carStyle, trackId, frames, recording
+//   POST /leaderboard   userToken, userTokenHash, nickname, countryCode, carStyle, trackId, frames, recording, [input=pad]
 //
 // The car shown on a record is the one it was set with: a slower run refreshes the name and flag, not the car.
 //
@@ -45,8 +45,10 @@ const SAVE_DELAY = 5000;
 const anonymous = nickname => String(nickname ?? '').trim().toLowerCase() === 'anonymous';
 // Records the team takes off the boards, by name and time in ms (the frames): "Julio:13985". By default those of an
 // old account named Julio that no longer exists (Killer Loop 13.985, Monaco GP 1:48.884, Montbéliard 34.299): its
-// player drives as Julio #7777 now. Dropped as the server starts.
-const PURGED_RECORDS = (process.env.PURGED_RECORDS ?? 'Julio:13985,Julio:108884,Julio:34299').split(',').filter(Boolean)
+// player drives as Julio #7777 now. And Julio's Monaco GP 52.898, set before 2.19 put the car on the road at the
+// start (it dropped from 0.35 m then): its ghost no longer replays, and its player will set a new one. Dropped as the
+// server starts.
+const PURGED_RECORDS = (process.env.PURGED_RECORDS ?? 'Julio:13985,Julio:108884,Julio:34299,Julio:52898').split(',').filter(Boolean)
   .map(item => { const k = item.lastIndexOf(':'); return { nickname: item.slice(0, k).trim().toLowerCase(), frames: Number(item.slice(k + 1)) }; })
   .filter(p => p.nickname && Number.isFinite(p.frames));
 const purged = e => PURGED_RECORDS.some(p => p.frames === e.frames && p.nickname === String(e.nickname ?? '').trim().toLowerCase());
@@ -138,6 +140,7 @@ function createRecords({ githubToken = process.env.GITHUB_TOKEN, gistId = proces
   const publicEntry = e => ({
     id: e.id, userId: e.userId, nickname: e.nickname, countryCode: e.countryCode, frames: e.frames,
     time: e.time, carStyle: e.carStyle, verifiedState: 1,   // 1 = Verified: nobody re-simulates the runs here
+    ...(e.input === 'pad' ? { input: 'pad' } : {}),         // set with a controller (2.31): a mark on the board
   });
 
   function getLeaderboard(q) {
@@ -159,7 +162,7 @@ function createRecords({ githubToken = process.env.GITHUB_TOKEN, gistId = proces
     for (const entries of Object.values(data.tracks)) for (const e of entries) byId.set(e.id, e);
     return ids.map(id => {
       const e = byId.get(id);
-      return e ? { recording: e.recording, frames: e.frames, verifiedState: 1, carStyle: e.carStyle } : null;
+      return e ? { recording: e.recording, frames: e.frames, verifiedState: 1, carStyle: e.carStyle, ...(e.input === 'pad' ? { input: 'pad' } : {}) } : null;
     });
   }
 
@@ -201,7 +204,9 @@ function createRecords({ githubToken = process.env.GITHUB_TOKEN, gistId = proces
     if (old == null && entries.length >= MAX_ENTRIES_PER_TRACK && frames >= entries[entries.length - 1].frames) return [507, 'board full'];
     // the build it was set with (2.26): a ghost that fails on the very same build is not the track's fault (invalidRecord)
     const build = String(form.get('build') || '').slice(0, 80) || null;
-    const entry = { id: data.nextId++, userId, nickname, countryCode: countryCode || null, carStyle, frames, recording, time: new Date().toISOString(), build };
+    // the controller it was driven with (2.31, apex-gamepad.js): the board shows a mark next to the name
+    const input = form.get('input') === 'pad' ? 'pad' : undefined;
+    const entry = { id: data.nextId++, userId, nickname, countryCode: countryCode || null, carStyle, frames, recording, time: new Date().toISOString(), build, input };
     if (old != null) entries.splice(entries.indexOf(old), 1);
     entries.push(entry);
     sorted(entries);

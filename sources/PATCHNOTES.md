@@ -6,6 +6,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.x : titre court
 
+_jour mois année de la sortie (affichée par le jeu à côté du numéro)_
+
 **Nouveautés**
 - …
 
@@ -15,7 +17,46 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : ce qu'il faut faire pour passer à cette version (rebuild, serveur…).
 -->
 
+## V2.31 : Refonte complète de l'UX/UI et mode manette
+
+_8 décembre 2026_
+
+**Nouveautés : l'interface**
+- **Nouvel accueil** : une barre en haut avec votre profil à gauche, et à droite les Classements, vos Goofy Coins, les amis et les Paramètres. Quitter devient la dernière entrée de la liste, sous l'Éditeur. Le lecteur « En écoute » montre la pochette, le titre et l'artiste, l'avancement du morceau, lecture / pause (qui remplace « Musique : On/Off ») et le morceau suivant. « Ambiance » dans la barre du bas choisit l'heure du jour.
+- **Le chrono de course** façon télé, dans tous les modes (course, replays, spectateur) : meilleur temps à gauche, chrono au milieu, écart à droite, et en dessous **un secteur par checkpoint** (vert si plus rapide que la référence, violet pour le meilleur de la session, jaune si plus lent). Avec beaucoup de checkpoints, la rangée défile au fil de la course.
+- **Spectateur et replays** repensés : en haut qui on regarde (son nom, sa place ou son temps), les pilotes à droite quand il y en a plusieurs (un clic pour le suivre), les caméras en bas à gauche, Retour à la conduite à droite. La barre de temps d'un replay va jusqu'à la course la plus lente, et Paramètres est accessible depuis le replay.
+- **Statistiques d'un replay** : une croix pour fermer, le type de courbe sous le titre, « Plus de stats » pour les autres, le temps et la hauteur sous la souris, et un clic sur une courbe amène le replay à ce moment.
+- **Afficher les touches** : les touches pressées se montrent ou se cachent avec une touche (I par défaut, partie Spectateur des commandes), et le choix est gardé d'une partie à l'autre.
+- **Page d'une piste** comme la maquette : la piste dans une grande carte (son tracé, son nom, son auteur et son environnement), les tuiles Longueur, Votre record et Meilleur temps, l'auteur dans sa carte (un clic ouvre son profil). Le classement se filtre en **Monde / Amis / Pays**.
+- **Classements des pistes plus simples** : un clic sur un temps le choisit, un second le retire ; jusqu'à 10 temps choisis, à affronter ou à regarder ensemble.
+- **Éditeur de pistes** comme la maquette : en haut, retour, le nom de la piste (le crayon ouvre ses réglages), les outils en icônes au milieu et Tester à droite ; les pièces dans un panneau à gauche, filtrées par catégorie (Départ · arrivée, Routes, Virages, Murs, Panneaux…) ; les outils d'édition et de placement à droite. Chaque outil affiche son nom au survol.
+- **Garage** : la voiture se recentre dans l'espace libre quand le panneau de gauche change de taille.
+- **Carte du pilote** : sa bordure est le cadre choisi (ou celui d'un VIP) ; sans cadre, une bordure simple. La carte change de hauteur en douceur d'un onglet à l'autre.
+- **Boutique** : un en-tête comme la maquette (flèche, BOUTIQUE, onglets, porte-monnaie) et des boutons d'ouverture plus lisibles (blanc si offert, rouge avec la pièce si payant).
+- **Remerciements** et **patch notes** s'ouvrent dans une fenêtre du jeu ; la liste des versions montre leur date (7/12/26).
+- **Les icônes de la maquette Figma** remplacent celles de PolyTrack un peu partout.
+- **Les classements affichent la date du record** (ex. 07/12/26) au lieu de « Il y a 1 mois ».
+
+**Nouveautés : le mode manette**
+- **GoofyTrack se joue à la manette** (Xbox, PlayStation et les autres manettes reconnues par Windows), branchée en USB ou en Bluetooth : un message « Manette connectée » s'affiche dès qu'on appuie sur un bouton.
+  - **En course**, par défaut : gâchette droite (RT / R2) pour accélérer, gâchette gauche (LT / L2) pour freiner et reculer, stick gauche ou croix pour tourner ; A / ✕ revient au dernier checkpoint passé, Y / △ recommence du départ, B / ○ passe en vue cockpit, Start met en pause.
+  - **La direction reste « tout ou rien »** comme au clavier : manette et clavier sont à égalité, les records et les rooms ne changent pas.
+  - **Dans les menus** : un curseur rouge passe d'un bouton à l'autre avec la croix ou le stick gauche, A / ✕ valide, B / ○ revient en arrière, LB / RB (L1 / R1) passent d'un onglet à l'autre (paramètres, boutique, listes de pistes…), le stick droit fait défiler les listes, gauche / droite règlent les curseurs (volume…). Quand l'écran change, le curseur se place sur son bouton principal (en ouvrant une piste, directement sur « Jouer »). Écrire du texte (compte, recherche, code de room) demande encore le clavier.
+  - **Dans les paramètres**, B / ○ revient pas à pas : d'un réglage à sa section à gauche (Langue, Jouabilité, Graphismes…), puis sur la croix de fermeture, puis ferme les paramètres.
+  - **En pause**, le curseur va sur les boutons de la course (Quitter, Paramètres, Garage, Piste suivante) ; B / ○ ou Start reprend la course. Sans pause, le bouton Vue / Share y amène aussi le curseur.
+  - **Paramètres > Commandes manette** : chaque action de course peut changer de bouton (clic, puis appui sur le bouton voulu), avec la zone morte du stick et le seuil des gâchettes. La section des touches s'appelle maintenant « Commandes clavier ».
+  - Un rappel des boutons s'affiche quelques secondes quand on utilise la manette ; bouger la souris enlève le curseur.
+- **Les records faits à la manette** ont une petite icône de manette à côté du nom dans les classements.
+- **Les replays d'un record fait à la manette** montrent une manette au lieu des 4 flèches : les gâchettes s'allument quand la voiture accélère ou freine, le stick penche du côté où elle tourne (tout ou rien, comme ce que la voiture a réellement reçu). Pareil en course quand on conduit à la manette.
+
+**Correctifs**
+- **Record de Julio retiré du Monaco GP** (52.898) : il datait d'avant la V2.19, quand la voiture tombait de 0,35 m au départ, et son fantôme ne retombait plus sur son temps. Julio en signera un nouveau.
+
+**Mise à jour** : mise à jour par le lanceur (le jeu se reconstruit), et **redéploiement du serveur sur Render** pour l'icône et les replays manette, et pour le retrait du record de Monaco.
+
 ## V2.30 : la nouvelle interface et le Marché
+
+_7 décembre 2026_
 
 **Nouveautés**
 - **Nouvelle interface « Pit Wall TV »** sur tous les écrans, d'après la maquette Figma : polices Barlow et Barlow Condensed, panneaux sombres à angles nets, titres en capitales avec un repère rouge, choix sélectionnés en blanc, chiffres façon télé F1. Accueil, sélection des pistes, page d'une piste et classement, paramètres, multijoueur et liste des rooms, garage, boutique, carte du pilote, patch notes, classements des joueurs, tournois spéciaux, stratégie d'endurance, fenêtres et messages.
@@ -45,6 +86,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.29.1 : le lanceur s'ouvre sur Mac
 
+_7 décembre 2026_
+
 **Corrections**
 - **Le lanceur Mac s'ouvre de nouveau après une mise à jour** : un ZIP fait sur Windows faisait perdre à `GoofyTrack Launcher.command` son droit d'exécution, et macOS refusait alors de l'ouvrir d'un double-clic. Le lanceur le lui rend à chaque mise à jour depuis une release.
 - **Le README explique quoi faire si le lanceur ne s'ouvre pas sur Mac** (depuis macOS 15, le clic droit > Ouvrir ne suffit plus) : ouvrir le Terminal, taper `bash ` puis glisser le fichier ; ou `chmod +x`, et **Réglages Système > Confidentialité et sécurité > Ouvrir quand même**.
@@ -52,6 +95,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : rien à faire de spécial ; le jeu ne change pas. Sur Mac, si le lanceur refuse de s'ouvrir, suivez la section « Sur Mac » du README une fois.
 
 ## V2.29 : GoofyTrack tient tout seul
+
+_7 décembre 2026_
 
 **Nouveautés**
 - **Plus besoin de PolyTrack pour installer le jeu** : tous les fichiers du jeu sont dans le dossier GoofyTrack (avec l'accord de Kodub). La première installation ne télécharge plus que le moteur de l'application (Electron, depuis GitHub).
@@ -73,6 +118,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.28.1 : la Calibra de Coyotte et 5000 GC pour tous
 
+_6 décembre 2026_
+
 **Nouveautés**
 - **Tout le monde à 5000 Goofy Coins** : à sa prochaine connexion, chaque joueur repart avec exactement 5000 GC, quel que soit son solde d'avant, pour que tout le monde soit sur un pied d'égalité. Les nouveaux comptes démarrent aussi avec 5000 GC.
 - **Nouvelle carrosserie mythique : Calibra de Coyotte**, la voiture de Coyotte : une Opel Calibra 2.0 16V de 1996, dans l'onglet Carrosserie du garage, tirée d'un vrai modèle 3D : ses phares fins, la petite calandre et le logo Opel, le toit ouvrant, la longue vitre arrière, les badges Calibra 16V et les feux arrière qui s'allument au freinage.
@@ -85,6 +132,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : rebuild du jeu, et **redéploiement du serveur sur Render** (les pièces, le pack et la remise à 5000 GC sont gérés par le serveur) : sans lui, la Calibra reste verrouillée et le pack n'apparaît pas.
 
 ## V2.28 : six motifs et seize pièces
+
+_6 décembre 2026_
 
 **Nouveautés**
 - **Six nouveaux motifs**, à gagner dans les coffres de la Boutique (et à recycler) :
@@ -117,6 +166,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.27 : les Goofy Coins
 
+_6 décembre 2026_
+
 **Nouveautés**
 - **Les Goofy Coins (GC)**, la monnaie du jeu, et la **Boutique** : une nouvelle tuile **Boutique** sur l'écran d'accueil, juste avant Jouer, cerclée d'or, ouvre un écran à part, avec son propre décor (lumière dorée, pièces qui flottent), et trois onglets : **Coffres**, **Recyclage** et **Gagner des GoofyCoins**. Votre solde reste affiché sur l'accueil, sous Classements : un clic dessus déroule vos Goofy Coins, un coffre gratuit s'il y en a un, et **Accéder à la boutique**. Il faut être connecté à son compte GoofyTrack. Le serveur tient les comptes : le jeu dit seulement ce qui s'est passé, le serveur décide de ce que ça rapporte.
 - **Gagner des GC** :
@@ -142,6 +193,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : rebuild du jeu, et **redéploiement du serveur sur Render** (nouveaux fichiers `server/economy.js` et `server/catalogue.json`). Tant que le serveur n'est pas à jour, rien n'est verrouillé dans le garage.
 
 ## V2.26 : la grosse mise à jour
+
+_17 novembre 2026_
 
 **Nouveautés**
 - **Classements des joueurs** : un bouton **🏆 Classements** en haut à droite de l'écran d'accueil classe tous les joueurs GoofyTrack sur chaque stat de la carte de profil : **distance parcourue**, **temps au volant**, **vitesse moyenne** (à partir de 30 minutes de course chronométrée), **vitesse max**, **arrivées**, **courses terminées**, **victoires**, **podiums**, les parties **jouées** et **gagnées** de chaque format (**Course : Grand Prix**, **Course : Endurance**, **Tournoi : Grand Prix**, **Tournoi : Endurance**), puis **tous les tournois joués** et **gagnés**. Le top 100 s'affiche, le podium en or, argent et bronze. Votre place reste visible en bas même hors du top 100. Le classement se met à jour toutes les 30 secondes pendant qu'il est ouvert. Un clic sur un joueur ouvre son profil. Il faut être connecté à son compte pour y figurer.
@@ -219,6 +272,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.25 : la Laguna de Dash
 
+_13 novembre 2026_
+
 **Nouveautés**
 - **Nouvelle carrosserie mythique : Laguna GT de Dash**, la voiture de Dash. Un vrai coupé de route (Renault Laguna Coupé GT phase 2, édition Monaco GP) au milieu des F1, dans l'onglet Carrosserie du garage. Le badge **monaco gP** est sur la calandre, à côté de la plaque, et les étriers de frein sont rouges.
 - Ce n'est qu'un design : la voiture garde les roues, la physique et la hitbox des autres carrosseries, rien n'est avantagé. Les porte-à-faux ont été raccourcis pour rester au plus près de la hitbox.
@@ -233,6 +288,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.24.3 : bienvenue à Dash
 
+_11 novembre 2026_
+
 **Nouveautés**
 - **Dash** (#0003) rejoint les VIP de GoofyTrack : il reçoit le badge et le cadre VIP, ainsi que l'Icône **Renault R26 2006** au complet (motif, carrosserie, jantes et aileron).
 - **Pseudo imposé** : l'équipe peut maintenant fixer le pseudo affiché d'un compte (variable `NICKNAMES` du serveur, par exemple `3:Dash`). Le jeu renomme le profil tout seul, et les classements suivent au prochain temps. Le nom de connexion et le mot de passe ne changent pas.
@@ -240,6 +297,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : ouvrez GoofyTrack Launcher et cliquez sur Mettre à jour. Le serveur doit être redéployé (Render). Si les variables `VIP_IDS`, `UNLOCKS` ou `NICKNAMES` y sont définies, elles doivent inclure le #0003 (`VIP_IDS=2,3`, `r26:7777+1+3`, `3:Dash`).
 
 ## V2.24.2 : stands à Monaco, réglages d'endurance et tournois spéciaux
+
+_9 novembre 2026_
 
 **Nouveautés**
 - **Stands à Monaco GP** : en endurance, la voie des stands s'ouvre sur le circuit de Monaco, comme à Forest Speedway. On y entre au milieu de la ligne droite et on en ressort juste avant la ligne de départ. Elle est longée de garages aux couleurs des écuries, avec les emplacements peints, un auvent et les postes des écuries sur le muret. Dans les autres modes, la piste ne change pas : les records de Monaco restent valables.
@@ -255,6 +314,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.24.1 : nom affiché, identifiant et alerte de mise à jour
 
+_5 novembre 2026_
+
 **Nouveautés**
 - Le jeu prévient quand une nouvelle version de GoofyTrack est publiée : au lancement, une fenêtre propose de quitter le jeu et d'ouvrir GoofyTrack Launcher pour faire la mise à jour (ou de jouer quand même). Une version en retard ne retrouve plus les autres joueurs en multijoueur, et sa progression peut ne pas être gardée.
 - À la création du compte, on choisit maintenant deux choses : le **nom affiché**, celui des classements et du multijoueur, qu'on peut changer à tout moment dans « Modifier le profil » ; et l'**identifiant**, qui sert à se connecter et s'affiche sous le nom avec le numéro (#0001), et ne change pas.
@@ -266,6 +327,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : ouvrez GoofyTrack Launcher et cliquez sur Mettre à jour.
 
 ## V2.24 : plus besoin de PolyTrack, un compte pour chaque pilote
+
+_5 novembre 2026_
 
 **Nouveautés**
 - Plus besoin de télécharger PolyTrack : l'installation télécharge tout seule le jeu (PolyTrack 0.6.3, depuis la version web officielle de Kodub) et son moteur (Electron, depuis GitHub), environ 150 Mo. Chaque fichier est vérifié. Un PolyTrack déjà installé à côté du dossier GoofyTrack sert encore à la place du téléchargement.
@@ -281,6 +344,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 
 ## V2.23 : GoofyTrack sur Mac
 
+_5 novembre 2026_
+
 **Nouveautés**
 - GoofyTrack s'installe aussi sur macOS, à partir de PolyTrack 0.6.3 pour Mac : le jeu devient `GoofyTrack.app`, avec le nom et l'icône de GoofyTrack.
 - Sur Mac, **GoofyTrack Launcher.command** remplace le lanceur Windows : un double-clic ouvre le Terminal avec le même menu (Installer, Mettre à jour, Reconstruire, Jouer). Pour l'installation, `PolyTrack.app` est cherchée à côté du dossier, dans Applications et dans Téléchargements, ou se glisse dans la fenêtre.
@@ -289,6 +354,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : sur Windows, ouvrez GoofyTrack Launcher.exe et cliquez sur Mettre à jour. Sur Mac, téléchargez la release, puis faites un clic droit sur GoofyTrack Launcher.command > Ouvrir la première fois.
 
 ## V2.22 : le lanceur GoofyTrack
+
+_4 novembre 2026_
 
 **Nouveautés**
 - **GoofyTrack Launcher.exe** remplace « Construire GoofyTrack.bat » et « Mettre a jour GoofyTrack.bat ». Une seule fenêtre affiche la version installée et la dernière publiée, et propose selon le cas Installer, Mettre à jour, Reconstruire ou Jouer, avec le journal de l'installation.
@@ -301,6 +368,8 @@ Chaque nouvelle version ajoute son paragraphe en haut de cette liste (le jeu l'a
 **Mise à jour** : lancez une dernière fois « Mettre a jour GoofyTrack.bat ». Il installe la 2.22, puis les deux fichiers .bat disparaissent : utilisez ensuite GoofyTrack Launcher.exe. Si l'ancien script demande un token, supprimez `sources/update-settings.json` et relancez-le.
 
 ## V2.21 : les tournois
+
+_2 novembre 2026_
 
 Trois formes de tournoi : chrono, course et endurance. Chaque victoire compte dans les statistiques du joueur.
 
@@ -342,6 +411,8 @@ Trois formes de tournoi : chrono, course et endurance. Chaque victoire compte da
 
 ## V2.20.2 : mode spectateur, vote de session et cartes de joueurs
 
+_29 octobre 2026_
+
 On peut maintenant regarder une room sans rouler, voler librement autour des replays, voter pour la session suivante, et ouvrir la carte de n'importe quel joueur.
 
 **Mode spectateur**
@@ -368,6 +439,8 @@ On peut maintenant regarder une room sans rouler, voler librement autour des rep
 
 ## V2.20.1 : le moteur et l'échappement de la R26
 
+_27 octobre 2026_
+
 La Renault R26 2006 a maintenant son propre bruit de moteur et son échappement, et des cartes simples montrent où tombe un design sur la voiture.
 
 **Pack Renault R26 2006**
@@ -380,6 +453,8 @@ La Renault R26 2006 a maintenant son propre bruit de moteur et son échappement,
 **Mise à jour** : « Mettre a jour GoofyTrack.bat » (ou `git pull` puis « Construire GoofyTrack.bat »). Nouvelle empreinte de build : tous les joueurs doivent passer en V2.20.1. Le serveur n'a pas besoin d'être redéployé pour cette version.
 
 ## V2.20 : Renault R26 2006 et les spins de Forest Speedway
+
+_27 octobre 2026_
 
 Une deuxième Icône, la Renault de 2006, un garage qui s'ouvre sur la carrosserie, et deux tonneaux sans barrières sur Forest Speedway.
 
@@ -403,6 +478,8 @@ Une deuxième Icône, la Renault de 2006, un garage qui s'ouvre sur la carrosser
 **Mise à jour** : « Mettre a jour GoofyTrack.bat » (ou `git pull` puis « Construire GoofyTrack.bat »). Nouvelle empreinte de build : tous les joueurs doivent passer en V2.20. Le serveur (Render) doit être redéployé : pour l'Icône R26, et parce que Forest Speedway a changé d'identifiant (liste des pistes de la semaine). Par défaut la Renault va, comme la McLaren, aux comptes #7777 et #0001 (variable `UNLOCKS`, par exemple `mp4_7a:7777+1,r26:7777+1`), et un créateur peut la donner depuis la console du jeu : `ApexAccount.unlock('r26', numéro)`.
 
 ## V2.19 : rareté Icône, McLaren MP4/7A 1992 et Forest Speedway
+
+_27 octobre 2026_
 
 Une nouvelle rareté pour les vraies légendes de la F1, à gagner en tournoi, un nouvel onglet Carrosserie, et un nouveau circuit avec des bacs à graviers.
 
@@ -433,6 +510,8 @@ Une nouvelle rareté pour les vraies légendes de la F1, à gagner en tournoi, u
 
 ## V2.18 : badges de distance et de temps, chargement 4 fois plus rapide
 
+_26 octobre 2026_
+
 Douze nouveaux badges à gagner en roulant, un mur pour voir tous les badges du jeu, un démarrage bien plus court et un dossier GoofyTrack enfin rangé.
 
 **Badges**
@@ -457,6 +536,8 @@ Douze nouveaux badges à gagner en roulant, un mur pour voir tous les badges du 
 **Mise à jour** : « Mettre a jour GoofyTrack.bat » (ou `git pull` puis « Construire GoofyTrack.bat »). Nouvelle empreinte de build : tous les joueurs doivent passer en V2.18. Le serveur (Render) doit être redéployé pour les badges de distance et de temps, avec son dossier racine (Root Directory) à `sources/server`.
 
 ## V2.17 : ailerons, statistiques et cadres de profil
+
+_25 octobre 2026_
 
 Huit ailerons à choisir au garage, un onglet de statistiques sur votre carte, des cadres pour votre profil et la Piste de la semaine choisie par GoofyTrack.
 
@@ -486,6 +567,8 @@ Huit ailerons à choisir au garage, un onglet de statistiques sur votre carte, d
 
 ## V2.16 : 18 nouveaux designs et des badges
 
+_23 octobre 2026_
+
 Dix-huit nouveaux motifs, des raretés pour les jantes et les échappements, et un profil qui se modifie sans quitter l'accueil, avec des badges à côté de votre pseudo.
 
 **Nouveaux motifs**
@@ -507,6 +590,8 @@ Dix-huit nouveaux motifs, des raretés pour les jantes et les échappements, et 
 **Mise à jour** : `git pull` puis `node build.js` (ou `Mettre a jour GoofyTrack.bat`). Nouvelle empreinte de build : tous les joueurs doivent passer en V2.16. Le serveur (Render) doit être redéployé pour les badges.
 
 ## V2.15 : trois livrées, des motifs rares et la Monaco GP Edition
+
+_23 octobre 2026_
 
 Le garage ne s'occupe plus que de la voiture : votre pseudo et votre drapeau restent sur votre carte de profil. Et chaque motif a maintenant un nom et une rareté.
 
@@ -531,6 +616,8 @@ Le garage ne s'occupe plus que de la voiture : votre pseudo et votre drapeau res
 
 ## V2.14 : fini les codes, rejoignez d'un clic
 
+_23 octobre 2026_
+
 **Liste des rooms**
 - L'écran **Multijoueur** affiche maintenant les **rooms en cours** : l'hôte et son drapeau, la piste, le mode (Casual, Compétitif, Course et son nombre de tours), où en est la course (essais, qualifications, en course…) et le nombre de joueurs. Un clic sur **Rejoindre** et vous y êtes, plus besoin de s'échanger un code.
 - La liste se met à jour toute seule toutes les 4 secondes. Une room pleine est marquée « Pleine ».
@@ -545,6 +632,8 @@ Le garage ne s'occupe plus que de la voiture : votre pseudo et votre drapeau res
 **Mise à jour** : `git pull` puis `node build.js` (ou `Mettre a jour GoofyTrack.bat`). Nouvelle empreinte de build : tous les joueurs doivent passer en V2.14. Le serveur (Render) doit être redéployé avec cette version : sans lui, la liste reste vide (« Serveur injoignable »), mais les codes marchent toujours.
 
 ## V2.13 : votre compte GoofyTrack, vos amis, partout
+
+_22 octobre 2026_
 
 Une version tournée vers les joueurs : un compte pour retrouver sa progression sur tous ses PC, un profil qui a enfin une tête, et des amis à rejoindre en un clic.
 
@@ -593,6 +682,8 @@ Une version tournée vers les joueurs : un compte pour retrouver sa progression 
 
 ## V2.12 : GoofyTrack.exe, patch notes dans le jeu, Dijon en détail
 
+_19 octobre 2026_
+
 **Le jeu**
 - GoofyTrack devient un jeu à part entière : `GoofyTrack.exe`, avec son icône et son nom (Explorateur, raccourcis, Gestionnaire des tâches, titre de la fenêtre), à la place de `PolyTrack.exe`.
 - Un seul dossier : le jeu, son code et sa mise à jour (`Jouer a GoofyTrack.bat`, `Mettre a jour GoofyTrack.bat`) sont au même endroit. Le dossier de PolyTrack n'est plus utilisé, vous pouvez le supprimer.
@@ -620,6 +711,8 @@ Une version tournée vers les joueurs : un compte pour retrouver sa progression 
 
 ## V2.11 : présentation du circuit, podium, Goofy Coaster sans secousses
 
+_11 octobre 2026_
+
 **Courses (mode Course)**
 - **Présentation du circuit** : au lancement de la course, la caméra survole le circuit pendant 3 secondes, puis replonge derrière la voiture ; les feux s'allument ensuite. Espace ou un clic pour passer. Le départ reste le même pour tout le monde : passer la présentation rend seulement la caméra plus tôt.
 - **Podium** : quand tous les pilotes ont fini leurs tours, une estrade se dresse sur la ligne droite de départ, avec les voitures des trois premiers sur les marches 1, 2 et 3 (les suivants à côté, sur la route), leur nom et leur temps au-dessus, et des confettis. Espace ou un clic pour reprendre la main ; l'estrade disparaît alors pour ce joueur. La voiture n'est pas pilotée pendant qu'on regarde le podium.
@@ -632,6 +725,8 @@ Une version tournée vers les joueurs : un compte pour retrouver sa progression 
 **Mise à jour** : `git pull` puis `node build.js` (ou `Mettre a jour GoofyTrack.bat`). Nouvelle empreinte de build : tous les joueurs d'une room doivent passer en V2.11.
 
 ## V2.10 : Goofy Coaster
+
+_11 octobre 2026_
 
 Une piste pour s'amuser, dans la catégorie « Circuits » : un grand huit en boucle de 3,7 km, 60 m de dénivelé.
 
@@ -657,6 +752,8 @@ Une piste pour s'amuser, dans la catégorie « Circuits » : un grand huit en bo
 **Mise à jour** : `git pull` puis `node build.js` (ou `Mettre a jour GoofyTrack.bat`). Nouvelle empreinte de build : tous les joueurs d'une room doivent passer en V2.10.
 
 ## V2.9 : Spa-Francorchamps, Strasbourg, Dijon
+
+_11 octobre 2026_
 
 Trois circuits de plus dans la catégorie « Circuits », construits comme Montbéliard à partir de données réelles, et des outils communs pour en ajouter d'autres.
 
@@ -696,6 +793,8 @@ Trois circuits de plus dans la catégorie « Circuits », construits comme Montb
 
 ## V2.8 : circuit de Montbéliard
 
+_11 octobre 2026_
+
 Un deuxième circuit de ville dans la catégorie « Circuits », construit sur le vrai plan du centre de Montbéliard.
 
 **Circuit**
@@ -722,6 +821,8 @@ Un deuxième circuit de ville dans la catégorie « Circuits », construit sur l
 
 ## V2.7 : interface rouge, réglages des joueurs, mises à jour automatiques
 
+_11 octobre 2026_
+
 **Interface**
 - La couleur d'accent passe du vert citron au rouge GoofyTrack (`#f20d16`) : boutons principaux (Jouer, Appliquer, Lancer la course), barre de chargement, voyants des touches, flèche de la mini-carte. Le texte et les icônes sur ces boutons passent en blanc.
 - Les curseurs des paramètres affichent leur valeur, de 0 à 100, à leur droite.
@@ -743,6 +844,8 @@ Un deuxième circuit de ville dans la catégorie « Circuits », construit sur l
 **Mise à jour** : une dernière fois à la main (`git pull` ou nouveau ZIP, puis `node build.js`), ensuite `Jouer a GoofyTrack.bat` s'en charge. L'empreinte du build change, donc tous les joueurs d'une room doivent passer en V2.7.
 
 ## V2.6 : Monaco GP, environnement Riviera
+
+_11 octobre 2026_
 
 **Circuit**
 - Monaco est remplacé par **Monaco GP**, une copie du vrai circuit : le tracé vient des coordonnées GPS du Circuit de Monaco ([`tools/monaco_gps.json`](tools/monaco_gps.json)), à l'échelle réelle. 3,3 km : la ligne droite des stands, Sainte-Dévote, la montée de Beau Rivage, Massenet et le Casino, la descente vers Mirabeau, l'épingle du Fairmont, Portier, le tunnel, la chicane, Tabac, la Piscine, la Rascasse et Anthony Noghès.
@@ -803,6 +906,8 @@ Un deuxième circuit de ville dans la catégorie « Circuits », construit sur l
 
 ## V2.5 : nouveau Monaco, nouveau logo
 
+_9 octobre 2026_
+
 **Monaco**
 - Nouveau décor, entièrement généré par le mod ([`apex-monaco.js`](apex-monaco.js)) à partir du tracé du circuit : plus aucun modèle 3D ni texture extérieurs. La même ville est construite chez tous les joueurs, au chargement de la piste (environ une seconde).
 - La mer au sud, avec un port : quais, pontons, yachts amarrés, une digue et son phare, quelques grands yachts au large.
@@ -826,6 +931,8 @@ La V2.5 contient aussi le correctif des collisions de la V2.4.1.
 
 ## V2.4.1 : correctif des collisions
 
+_9 octobre 2026_
+
 - **Correctif** : en V2.4 les voitures se traversaient la plupart du temps. Le mod retrouvait la voiture dans la mémoire du moteur physique grâce à trois copies de sa position, dont l'une n'est pas toujours identique aux autres au dernier chiffre près ; la recherche échouait alors et le choc n'était pas appliqué. La voiture est maintenant reconnue par les deux copies fiables et par d'autres champs du corps rigide.
 - Les collisions sont actives en permanence dans une room « Course » : essais libres avant le lancement, qualifications, tour de formation et course. En V2.4 elles ne l'étaient que pendant le tour de formation et la course, donc pas tant que l'hôte n'avait pas lancé l'épreuve, ni en qualifications.
 - Hors grille, tout le monde part du même point : une voiture à l'arrêt sur la ligne n'est pas solide, et une voiture qui démarre à l'intérieur d'une autre ne le devient qu'une fois dégagée.
@@ -835,6 +942,8 @@ La V2.5 contient aussi le correctif des collisions de la V2.4.1.
 **Mise à jour** : `git pull` puis `node build.js`. Nouvelle empreinte de build : tous les joueurs d'une room doivent passer en V2.4.1.
 
 ## V2.4 : collisions entre voitures
+
+_9 octobre 2026_
 
 En course, les voitures se percutent. Le fantôme du meilleur temps se fait plus discret.
 
@@ -853,6 +962,8 @@ En course, les voitures se percutent. Le fantôme du meilleur temps se fait plus
 
 ## V2.3 : circuit de Monaco
 
+_9 octobre 2026_
+
 Un circuit entier au tracé libre, avec sa ville, dans la catégorie « Circuits ».
 
 **Circuit**
@@ -869,12 +980,16 @@ Un circuit entier au tracé libre, avec sa ville, dans la catégorie « Circuits
 
 ## V2.2.1 : correctif des invitations
 
+_9 octobre 2026_
+
 **Corrections**
 - Deux joueurs avec exactement la même version pouvaient être refusés dans la room de l'autre (« votre version de GoofyTrack n'est pas celle de l'hôte »). L'empreinte du build dépendait des fins de ligne des fichiers, que git peut convertir sous Windows selon les réglages de chacun (et qui diffèrent entre un clone et un ZIP). Elle est maintenant calculée sans en tenir compte.
 
 **Mise à jour** : `git pull` (ou nouveau téléchargement du ZIP) puis `node build.js` chez **tous** les joueurs. L'empreinte change (`2.2.1-…`), et elle doit maintenant être la même pour tout le monde : comparez la ligne `build …` affichée par `node build.js`. Le serveur n'a pas besoin d'être mis à jour.
 
 ## V2.2 : décors, aides au pilotage, ambiances
+
+_9 octobre 2026_
 
 Le jeu est plus beau et donne plus d'informations au pilote, sans toucher à la physique ni au protocole multijoueur.
 
@@ -903,6 +1018,8 @@ Le jeu est plus beau et donne plus d'informations au pilote, sans toucher à la 
 
 ## V2.1 : mise à jour des serveurs
 
+_9 octobre 2026_
+
 Le multijoueur ne dépend plus des serveurs de PolyTrack.
 
 **Serveur multijoueur GoofyTrack**
@@ -927,6 +1044,8 @@ Le multijoueur ne dépend plus des serveurs de PolyTrack.
 
 ## V2.0 : mode course
 
+_8 octobre 2026_
+
 **Mode course**
 - Troisième mode **Course** sur l'écran « Héberger », à côté de Casual et Competitive.
 - Options : nombre de tours (1 à 20), qualifications et tour de formation, modifiables aussi dans la room entre deux courses.
@@ -947,6 +1066,8 @@ Le multijoueur ne dépend plus des serveurs de PolyTrack.
 - Les textes du mod suivent la langue choisie dans le jeu.
 
 ## V1.0 : première version
+
+_8 octobre 2026_
 
 - Voiture de F1 : carrosserie complète, suspension animée, 16 livrées ; physique et forme de collision d'origine.
 - Interface « Apex » : surfaces sombres translucides, coins arrondis, police Bahnschrift.

@@ -4,7 +4,7 @@ Jeu de course pour Windows et macOS, né de [PolyTrack](https://www.kodub.com) 0
 
 > GoofyTrack part des fichiers de PolyTrack 0.6.3, distribués ici avec l'accord de Kodub ([`sources/game/`](sources/game/)). Ils sont dans le dossier : la première installation ne télécharge que le moteur de l'application (Electron, depuis GitHub). Pas besoin d'installer PolyTrack.
 
-**Version actuelle : 2.30** 
+**Version actuelle : 2.31** 
 Le détail de chaque version est dans les [patch notes](sources/PATCHNOTES.md).
 
 ![Menu principal](sources/docs/menu.jpg)

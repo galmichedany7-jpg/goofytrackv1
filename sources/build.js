@@ -43,7 +43,7 @@ run('patch_bundle.js');
 
 // The mod's scripts, loaded before the game in this order (the game calls into them from the hooks of patch_bundle.js)
 // (the account first: it watches the storage from the start)
-const MOD_SCRIPTS = ['apex-account.js', 'apex-gfx.js', 'apex-hud.js', 'apex-records.js', 'apex-monaco.js', 'apex-town.js', 'apex-scenery.js', 'apex-collide.js', 'apex-show.js', 'apex-spectate.js', 'apex-endurance.js', 'apex-room.js', 'apex-tournament.js', 'apex-lobby.js', 'apex-notes.js', 'apex-update.js', 'apex-rarity.js', 'apex-livery.js', 'apex-gearbox.js', 'apex-rankings.js', 'apex-economy.js', 'apex-music.js', 'apex-home.js', 'apex-screens.js'];
+const MOD_SCRIPTS = ['apex-account.js', 'apex-gfx.js', 'apex-timer.js', 'apex-hud.js', 'apex-records.js', 'apex-monaco.js', 'apex-town.js', 'apex-scenery.js', 'apex-collide.js', 'apex-show.js', 'apex-spectate.js', 'apex-endurance.js', 'apex-room.js', 'apex-tournament.js', 'apex-lobby.js', 'apex-notes.js', 'apex-update.js', 'apex-rarity.js', 'apex-livery.js', 'apex-gearbox.js', 'apex-rankings.js', 'apex-economy.js', 'apex-music.js', 'apex-home.js', 'apex-screens.js', 'apex-editor.js', 'apex-gamepad.js'];
 for (const file of MOD_SCRIPTS) fs.copyFileSync(path.join(__dirname, file), path.join(APP, file));
 // The account keeps its save on our server, whose address it is handed in front of its script, with the mod's
 // tracks (the profile card counts the circuits finished and asks the server for their boards; the P1 badges
@@ -112,7 +112,10 @@ fs.copyFileSync(path.join(__dirname, 'audio', 'engine_r26.wav'), path.join(APP, 
 fs.copyFileSync(path.join(__dirname, 'audio', 'engine_laguna.wav'), path.join(APP, 'audio', 'engine_laguna.wav'));   // the Laguna's V6 dCi (tools/make_engine_sound.js)
 fs.copyFileSync(path.join(__dirname, 'audio', 'engine_calibra.wav'), path.join(APP, 'audio', 'engine_calibra.wav'));   // the Calibra's 2.0 16V (tools/make_engine_sound.js)
 for (const icon of ['riviera.svg', 'riviera_colored.svg']) fs.copyFileSync(path.join(__dirname, 'images', icon), path.join(APP, 'images', icon));   // Riviera environment
-fs.copyFileSync(path.join(__dirname, 'images', 'wing.svg'), path.join(APP, 'images', 'wing.svg'));   // the garage's Wing tab
+fs.copyFileSync(path.join(__dirname, 'images', 'wing.svg'), path.join(APP, 'images', 'wing.svg'));
+// the icons of the Figma (GoofyTrack UI, Composants > Icônes), in place of some of the game's (apex-theme.css)
+fs.mkdirSync(path.join(APP, 'images', 'ui'), { recursive: true });
+for (const icon of fs.readdirSync(path.join(__dirname, 'images', 'ui'))) fs.copyFileSync(path.join(__dirname, 'images', 'ui', icon), path.join(APP, 'images', 'ui', icon));   // the garage's Wing tab
 fs.copyFileSync(path.join(__dirname, 'images', 'body.svg'), path.join(APP, 'images', 'body.svg'));   // the garage's Body tab
 fs.copyFileSync(path.join(__dirname, 'images', 'crate_stands.jpg'), path.join(APP, 'images', 'crate_stands.jpg'));   // the crates' scene: the Monaco GP pits (apex-economy.js)
 // The desktop app: our own (electron/), in place of the one of PolyTrack's archive

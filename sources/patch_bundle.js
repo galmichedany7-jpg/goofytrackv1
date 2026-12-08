@@ -211,6 +211,34 @@ const patches = [
     find: '(0,R.gn)(this,Do,"f").call(this,(0,R.gn)(this,el,"f")))})),(0,R.gn)(this,Oo,"f").appendChild(d)',
     replace: '(0,R.gn)(this,Do,"f").call(this,(0,R.gn)(this,el,"f")))};d.addEventListener("click",(()=>{(0,R.gn)(this,zo,"f").playUIClick(),window.ApexAccount&&window.ApexAccount.boardEntry?window.ApexAccount.boardEntry({nickname:t,userId:apexEntry&&"string"==typeof apexEntry.apexUserId?apexEntry.apexUserId:null,isSelf:o,recordingId:l,selected:(0,R.gn)(this,el,"f").some((e=>e.recordingId==l)),full:(0,R.gn)(this,el,"f").length>=10},apexToggle):apexToggle()})),(0,R.gn)(this,Oo,"f").appendChild(d)',
   },
+  {
+    // a record set with a controller (2.31, apex-gamepad.js): its mark next to the name
+    name: 'a leaderboard row: the controller mark',
+    find: 'S.className="name",S.textContent=t,w.appendChild(S),o){',
+    replace: 'S.className="name",S.textContent=t,w.appendChild(S),apexEntry&&"pad"===apexEntry.apexInput&&window.ApexGamepad&&w.appendChild(window.ApexGamepad.icon()),o){',
+  },
+  {
+    // the day a record was set (2.31, apex-records.js), rather than "1 month ago"
+    name: 'a leaderboard row: the date of the record',
+    find: 'T.prepend(document.createTextNode((0,sl.u)((0,R.gn)(this,Io,"f"),r,c)))',
+    replace: 'T.prepend(document.createTextNode(window.ApexRecords&&window.ApexRecords.date?window.ApexRecords.date(r):(0,sl.u)((0,R.gn)(this,Io,"f"),r,c)))',
+  },
+  {
+    // a run set with a controller (2.31, apex-gamepad.js): its replay shows a controller instead of the arrows
+    name: 'leaderboards: recordings know a controller\'s run',
+    find: 'const t=ie.A.deserialize(e.recording);if(null==t)return void n(new Error("Failed to deserialize recording"));',
+    replace: 'const t=ie.A.deserialize(e.recording);if(null==t)return void n(new Error("Failed to deserialize recording"));"pad"===e.input&&(t.apexPad=!0,window.ApexGamepad&&window.ApexGamepad.markPad(e.recording,!0));',
+  },
+  {
+    name: 'replay: the keys pressed of a controller\'s run (playing)',
+    find: '(0,R.gn)(this,pg,"f").update(i.car.getControls())',
+    replace: '(0,R.gn)(this,pg,"f").update(i.car.getControls()),window.ApexGamepad&&window.ApexGamepad.replayInput(i,i.car.getControls())',
+  },
+  {
+    name: 'replay: the keys pressed of a controller\'s run (stepping)',
+    find: '(0,R.gn)(this,pg,"f").update(s.car.getControls())',
+    replace: '(0,R.gn)(this,pg,"f").update(s.car.getControls()),window.ApexGamepad&&window.ApexGamepad.replayInput(s,s.car.getControls())',
+  },
   // A track's page (2.27, apex-account.js): "Watch" replays your own record, the time focused on the board (its panel's
   // "Watch the time") or the times picked in "Watch several times" (boardWatch picks among the game's opponents)
   {
@@ -633,13 +661,13 @@ const patches = [
     name: 'leaderboards: upload',
     find: 'const o="https://vps.kodub.com/"+(0,R.gn)(this,Af,"f")+"leaderboard";let d="version=0.6.3&userToken="+encodeURIComponent(e)+',
     replace: 'const o=' + JSON.stringify(SERVER_URL + 'leaderboard') + ';'
-      + 'let d="version=0.6.3&userToken="+encodeURIComponent(window.ApexRecords.secret(e))+"&userTokenHash="+window.ApexRecords.hash(e)+"&build=' + encodeURIComponent(BUILD_ID) + '"+',
+      + 'let d="version=0.6.3&userToken="+encodeURIComponent(window.ApexRecords.secret(e))+"&userTokenHash="+window.ApexRecords.hash(e)+"&build=' + encodeURIComponent(BUILD_ID) + '"+(window.ApexGamepad&&window.ApexGamepad.padRun()?(window.ApexGamepad.markPad(h),"&input=pad"):"")+',
   },
   {
     // the player behind each entry: their GoofyTrack profile card (apex-account.js, boardEntry)
     name: 'leaderboards: the player of each entry',
     find: 'isSelf:t.userId==e}',
-    replace: 'isSelf:t.userId==e,apexUserId:t.userId}',
+    replace: 'isSelf:t.userId==e,apexUserId:t.userId,apexInput:t.input}',
   },
 
   // ---------------------------------------------------------------- the rest of PolyTrack's server, answered in the game
@@ -679,14 +707,14 @@ const patches = [
   {
     name: 'mini-map key: a new key binding',
     find: 'e[e.PreviewStepBack=34]="PreviewStepBack"}',
-    replace: 'e[e.PreviewStepBack=34]="PreviewStepBack",e[e.ApexToggleMinimap=35]="ApexToggleMinimap"}',
+    replace: 'e[e.PreviewStepBack=34]="PreviewStepBack",e[e.ApexToggleMinimap=35]="ApexToggleMinimap",e[e.ApexToggleInputs=36]="ApexToggleInputs"}',
   },
   {
     // M was the second key of the cockpit camera: it goes to the mini-map
     name: 'mini-map key: M by default',
     find: '[ge.A.VehicleCockpitCamera,["KeyC","KeyM"]]',
     // the key showing M on the player's keyboard (";" on QWERTY for an AZERTY keyboard)
-    replace: '[ge.A.VehicleCockpitCamera,["KeyC",null]],[ge.A.ApexToggleMinimap,[window.ApexHud?window.ApexHud.mapKey():"KeyM",null]]',
+    replace: '[ge.A.VehicleCockpitCamera,["KeyC",null]],[ge.A.ApexToggleMinimap,[window.ApexHud?window.ApexHud.mapKey():"KeyM",null]],[ge.A.ApexToggleInputs,["KeyI",null]]',
   },
   {
     name: 'keys are named as on the player\'s keyboard (AZERTY: Z Q S D...)',
@@ -704,6 +732,12 @@ const patches = [
     find: '"Cockpit camera"),ge.A.VehicleCockpitCamera),',
     replace: '"Cockpit camera"),ge.A.VehicleCockpitCamera),(0,R.gn)(this,qs,"m",yo).call(this,window.ApexHud?window.ApexHud.mapLabel():"Mini-map",ge.A.ApexToggleMinimap),'
       + 'window.ApexAccount&&window.ApexAccount.shortcuts&&((0,R.gn)(this,qs,"m",mo).call(this,window.ApexAccount.shortcuts.title()),window.ApexAccount.shortcuts.rows((0,R.gn)(this,to,"f"))),',
+  },
+  {
+    // the keys pressed (the input visualizer) shown or hidden, a key of the Spectator part of the controls (2.30)
+    name: 'input keys: listed in the controls settings, under Spectator',
+    find: 'Ks.getFromLanguage((0,R.gn)(this,so,"f"),"Speed modifier"),ge.A.SpectatorSpeedModifier),',
+    replace: 'Ks.getFromLanguage((0,R.gn)(this,so,"f"),"Speed modifier"),ge.A.SpectatorSpeedModifier),(0,R.gn)(this,qs,"m",yo).call(this,window.ApexHud?window.ApexHud.inputsLabel():"Show the keys pressed",ge.A.ApexToggleInputs),',
   },
   {
     name: 'mini-map key: shows / hides the mini-map while driving',
@@ -728,6 +762,24 @@ const patches = [
     name: 'replay viewer closed',
     find: 'dispose(){(0,R.gn)(this,Qp,"f").clear(),(0,R.gn)(this,Zp,"f").clearMountains();',
     replace: 'dispose(){window.ApexScenery&&window.ApexScenery.trackEnd(this),window.ApexSpectate&&window.ApexSpectate.replayEnd(this),(0,R.gn)(this,Qp,"f").clear(),(0,R.gn)(this,Zp,"f").clearMountains();',
+  },
+  // 2.30: the time bar runs to the slowest run of the replay (the game stopped it at the car followed: the others had
+  // not finished), and keeps that length when another car is followed
+  {
+    name: 'replay viewer: the time bar runs to the slowest run',
+    find: 'const g=(0,R.gn)(this,sg,"f")[(0,R.gn)(this,ag,"f")],m=g.settings.time;',
+    replace: 'const g=(0,R.gn)(this,sg,"f")[(0,R.gn)(this,ag,"f")],m=d.reduce(((e,t)=>t.time.numberOfFrames>e.numberOfFrames?t.time:e),g.settings.time);',
+  },
+  {
+    name: 'replay viewer: switching car keeps the time bar',
+    find: '(0,R.gn)(this,ug,"f").totalTime=(0,R.gn)(this,sg,"f")[(0,R.gn)(this,ag,"f")].settings.time,',
+    replace: '',
+  },
+  // the Graphs: a click on a curve takes the replay there; the time under the mouse is shown (apex-spectate.js)
+  {
+    name: 'replay graphs: click to go to that moment',
+    find: '(0,R.gn)(this,zp,"f").height=500,l.appendChild((0,R.gn)(this,zp,"f"));',
+    replace: '(0,R.gn)(this,zp,"f").height=500,l.appendChild((0,R.gn)(this,zp,"f"));{const apexAt=e=>{const t=(0,R.gn)(this,zp,"f").getBoundingClientRect(),n=(e.clientX-t.left)/t.width,i=(0,R.gn)(this,Bp,"f")/(0,R.gn)(this,zp,"f").width;return n<i?null:Math.max(0,Math.min(1,(n-i)/(1-i)))*(0,R.gn)(this,Lp,"f")};(0,R.gn)(this,zp,"f").addEventListener("click",(e=>{const t=apexAt(e);null!=t&&window.ApexSpectate&&window.ApexSpectate.seek(t)})),(0,R.gn)(this,zp,"f").addEventListener("pointermove",(e=>{window.ApexSpectate&&window.ApexSpectate.graphHover&&window.ApexSpectate.graphHover(e,apexAt(e))})),(0,R.gn)(this,zp,"f").addEventListener("pointerleave",(()=>{window.ApexSpectate&&window.ApexSpectate.graphHover&&window.ApexSpectate.graphHover(null,null)}))}',
   },
 
   // ---------------------------------------------------------------- graphics (apex-gfx.js)
@@ -1029,7 +1081,7 @@ const patches = [
     find: 'if(null==(0,R.gn)(this,y,"f")){const e=this.getBuffer("music");if(null!=e&&null!=this.context&&null!=this.destinationMaster){const t=this.context.createBufferSource();t.buffer=e,t.loop=!0;const n=this.context.createGain();n.gain.value=0,t.connect(n),n.connect(this.destinationMaster),t.start(0),(0,R.GG)(this,y,{source:t,gain:n},"f")}}',
     replace: 'const apexMusic=window.ApexMusic?window.ApexMusic.pick(e=>null!=this.getBuffer(e)):"music";'
       + 'if(null!=(0,R.gn)(this,y,"f")&&((0,R.gn)(this,y,"f").key!=apexMusic||(0,R.gn)(this,y,"f").done)){const e=(0,R.gn)(this,y,"f");e.gain.gain.cancelScheduledValues(0),e.gain.gain.setTargetAtTime(0,0,.2),e.done||e.source.stop(this.context.currentTime+1.5),(0,R.GG)(this,y,null,"f")}'
-      + 'if(null==(0,R.gn)(this,y,"f")){const e=this.getBuffer(apexMusic);if(null!=e&&null!=this.context&&null!=this.destinationMaster){const t=this.context.createBufferSource();t.buffer=e,t.loop=!(window.ApexMusic&&window.ApexMusic.once(apexMusic));const n=this.context.createGain();n.gain.value=0,t.connect(n),n.connect(this.destinationMaster),t.start(0);const apexPlaying={source:t,gain:n,key:apexMusic},apexAt=this.context.currentTime;t.onended=()=>{null!=this.context&&this.context.currentTime-apexAt>=e.duration-.5&&(apexPlaying.done=!0,window.ApexMusic?.ended(apexMusic))},(0,R.GG)(this,y,apexPlaying,"f"),window.ApexMusic?.started(apexMusic)}}',
+      + 'if(null==(0,R.gn)(this,y,"f")){const e=this.getBuffer(apexMusic);if(null!=e&&null!=this.context&&null!=this.destinationMaster){const t=this.context.createBufferSource();t.buffer=e,t.loop=!(window.ApexMusic&&window.ApexMusic.once(apexMusic));const n=this.context.createGain();n.gain.value=0,t.connect(n),n.connect(this.destinationMaster),t.start(0);const apexPlaying={source:t,gain:n,key:apexMusic},apexAt=this.context.currentTime;t.onended=()=>{null!=this.context&&this.context.currentTime-apexAt>=e.duration-.5&&(apexPlaying.done=!0,window.ApexMusic?.ended(apexMusic))},(0,R.GG)(this,y,apexPlaying,"f"),window.ApexMusic?.started(apexMusic,{context:this.context,at:apexAt,duration:e.duration})}}',
   },
   {
     // the race lets the music play over its results (and the podium): the game kept it off for the whole race
@@ -1348,6 +1400,17 @@ const workerPatches = [
 // The editor is a chunk of its own: its track settings get a fourth environment button
 const editorPatches = [
   {
+    // apex-editor.js names the categories as filters: each button and its panel of pieces tagged with its category
+    name: 'the editor categories tagged',
+    find: 's.className="part-panel hidden",(0,i.gn)(this,pe,"f").prepend(s);',
+    replace: 's.className="part-panel hidden",s.dataset.apexCategory=n.configuration.category,(0,i.gn)(this,pe,"f").prepend(s);',
+  },
+  {
+    name: 'the editor category buttons tagged',
+    find: 'e=document.createElement("button");e.addEventListener("click",(()=>{(0,i.gn)(this,Kt,"m",Qn).call(this,n.configuration.category)',
+    replace: 'e=document.createElement("button");e.dataset.apexCategory=n.configuration.category;e.addEventListener("click",(()=>{(0,i.gn)(this,Kt,"m",Qn).call(this,n.configuration.category)',
+  },
+  {
     name: 'Riviera button in the track settings',
     anchor: 'k.appendChild(A);',
     context: 'k.appendChild(A);const M=document.createElement("div");M.className="setting"',
@@ -1376,6 +1439,12 @@ const editorPatches = [
 // and flag are the profile card's (apex-account.js), and so is switching profile.
 const LIVERY = 'window.ApexLivery';
 const garagePatches = [
+  {
+    // the car framed in the space the panels leave free (apex-livery.js frame(): the view shifted right)
+    name: "the garage camera centred beside the panel",
+    find: '(0,i.gn)(this,_n,"f").update())}get camera(){return(0,i.gn)(this,Qn,"f")}',
+    replace: '(0,i.gn)(this,_n,"f").update(),' + LIVERY + '?.frame?.((0,i.gn)(this,Qn,"f")))}get camera(){return(0,i.gn)(this,Qn,"f")}',
+  },
   {
     // "SPACING OUT" in the garage: the game kept the music off there
     name: 'music in the garage',
