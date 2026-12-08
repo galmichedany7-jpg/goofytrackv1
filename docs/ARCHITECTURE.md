@@ -31,7 +31,7 @@ Le jeu ne parle à Rust que par un `window.electron` de compatibilité (`shim/el
 | `.github/workflows/build.yml` | CI : installeurs Windows, macOS, Linux et release |
 | `package.json` | Scripts npm et version (seule source de vérité) |
 | `Cargo.toml` | Workspace Cargo (`src-tauri` et `crates/*`) |
-| `render.yaml` | Déploiement de `goofy-server` sur Render |
+| `render.yaml`, `render-rust.yaml` | Render : `render.yaml` déploie encore le serveur Node de la 2.31 (serveur en ligne inchangé) ; `render-rust.yaml` déploie `goofy-server`, à mettre à la place pour basculer |
 
 ## 3. Version
 
@@ -74,7 +74,7 @@ Le launcher est statique (`astro build` vers `dist/`, lu par Tauri). `?update=1`
 - **`goofy-build`** (binaire) : construit le jeu dans `public/game/` à partir de `game/base/` et du mod (`apex-*.js`, pistes, audio), puis applique les modifications du moteur. Remplace les anciens `build.js`, `patch_bundle.js`, `tracks/index.js` et `track_outlines.js`. Compile aussi `goofy-logic` en `goofy_logic.wasm` (cible `wasm32-unknown-unknown`, à installer une fois avec `rustup target add wasm32-unknown-unknown`) et le copie à côté du jeu. Lancé par `npm run game:build`, et avant `tauri dev` et `tauri build`.
 - **`goofy-logic`** (bibliothèque, compilée en WebAssembly) : les calculs de `apex-collide.js`, `apex-sand.js`, `apex-endurance.js` et `apex-gearbox.js`, portés en Rust, ainsi que la géométrie des décors (montagnes de `apex-scenery.js`, villes des circuits de cartes de `apex-town.js`, principauté de `apex-monaco.js`) : le JS ne fait plus que créer les maillages three.js à partir des tableaux du wasm. `game/mod/apex-logic.js` (chargé en premier) charge le module dans la page (en asynchrone, `ApexLogic.ready`) et dans le worker physique (en synchrone), et lui passe les `Math.*` du moteur : les résultats sont identiques au bit près à ceux de l'ancien JS (replays et records en dépendent). `parity/*.mjs` comparent le wasm à l'ancien code JS (ex. `node crates/goofy-logic/parity/sand.mjs`, après `npm run game:build`).
 - **`goofy-models`** (bibliothèque) : génère la voiture F1 (`car.glb`) et les motifs de livrée. Remplace les anciens `build_car.js`, `build_patterns.js` et `meshlib.js`.
-- **`goofy-server`** (binaire axum) : serveur multijoueur (codes d'invitation, mise en relation), comptes, records des pistes, économie, marché et tournois, hébergé sur Render (`render.yaml`). Remplace les anciens `sources/server/*.js`. En local : `cargo run -p goofy-server` (port 8787, variable `PORT` ; données dans `GOOFY_DATA_DIR`).
+- **`goofy-server`** (binaire axum) : serveur multijoueur (codes d'invitation, mise en relation), comptes, records des pistes, économie, marché et tournois, hébergé sur Render (`render-rust.yaml`, voir la table plus haut). Remplace les anciens `sources/server/*.js`. En local : `cargo run -p goofy-server` (port 8787, variable `PORT` ; données dans `GOOFY_DATA_DIR`).
 - **`goofy-assets`** (binaire) : fabrique les assets du mod : `calibra` et `laguna` (carrosseries depuis un OBJ), `engine-sound` (sons moteur), `livery-map` (cartes de livrée), `icns` (icône macOS). Ex. `cargo run -p goofy-assets -- engine-sound`.
 - **`goofy-circuits`** (binaire) : outils de circuits : `circuit <nom>` (route, modèle et données d'un circuit sur carte réelle), `monaco`, `stunt` (Goofy Coaster), `forest` (Forest Speedway), `osm` (réduit une extraction OpenStreetMap), `heights` (altitudes EU-DEM). Ex. `cargo run -p goofy-circuits -- circuit spa`. Écrit dans `assets/maps/` et `assets/tracks/<circuit>/`.
 

@@ -1,6 +1,6 @@
 # GoofyTrack
 
-Jeu de course pour Windows, macOS et Linux, né de [PolyTrack](https://www.kodub.com) 0.6.3. Une application [Tauri](https://tauri.app) à installer depuis les [Releases](https://github.com/Pierre-ML/goofytrackv1/releases/latest) : elle contient le jeu et se met à jour toute seule.
+Jeu de course pour Windows, macOS et Linux, né de [PolyTrack](https://www.kodub.com) 0.6.3. Une application [Tauri](https://tauri.app) à installer depuis les [Releases](https://github.com/galmichedany7-jpg/goofytrackv1/releases/latest) : elle contient le jeu et se met à jour toute seule.
 
 > GoofyTrack part des fichiers de PolyTrack 0.6.3, distribués ici avec l'accord de Kodub ([`game/base/`](game/base/)). Ils sont dans l'application : pas besoin d'installer PolyTrack.
 
@@ -101,7 +101,7 @@ Le détail de chaque version est dans [PATCHNOTES.md](docs/PATCHNOTES.md), et da
 
 ### Pour jouer
 
-1. Téléchargez la dernière version sur la page des [Releases](https://github.com/Pierre-ML/goofytrackv1/releases/latest) : l'installeur Windows (`GoofyTrack-Setup.exe`, lien stable : `.../releases/latest/download/GoofyTrack-Setup.exe`), le `.dmg` pour macOS, ou l'`AppImage` / le `.deb` pour Linux.
+1. Téléchargez la dernière version sur la page des [Releases](https://github.com/galmichedany7-jpg/goofytrackv1/releases/latest) : l'installeur Windows (`GoofyTrack-Setup.exe`, lien stable : `.../releases/latest/download/GoofyTrack-Setup.exe`), le `.dmg` pour macOS, ou l'`AppImage` / le `.deb` pour Linux.
 2. Installez-la et lancez **GoofyTrack**. Pas besoin de PolyTrack, de Node.js ni de quoi que ce soit d'autre : tout est dans l'application.
 3. Les mises à jour se font toutes seules : à chaque lancement, l'écran d'accueil de l'application vérifie s'il y a une nouvelle version, la télécharge, l'installe et relance le jeu.
 
@@ -166,7 +166,7 @@ La partie elle-même se joue en pair-à-pair (WebRTC entre l'hôte et chaque jou
 ### Mettre le serveur en ligne (Render, gratuit)
 
 1. Poussez ce dépôt sur GitHub.
-2. Sur [render.com](https://render.com), créez un compte, puis **New > Blueprint** et choisissez le dépôt : le fichier [`render.yaml`](render.yaml) décrit le service (crate `crates/goofy-server`, offre gratuite).
+2. Sur [render.com](https://render.com), créez un compte, puis **New > Blueprint** et choisissez le dépôt : le fichier [`render-rust.yaml`](render-rust.yaml) (à renommer en `render.yaml`) décrit le service (crate `crates/goofy-server`, offre gratuite).
 3. Une fois le service déployé, copiez son adresse (`https://<nom>.onrender.com/`, avec la barre oblique finale) dans `DEFAULT_SERVER_URL` de `crates/goofy-build/src/config.rs`, puis publiez une nouvelle version (voir [Publier une version](#publier-une-version)).
 
 Sur l'offre gratuite, le serveur s'endort après 15 minutes sans connexion et met jusqu'à une minute à se réveiller. Le jeu l'appelle dès son lancement pour qu'il soit prêt quand vous ouvrez le multijoueur. Une room déjà ouverte n'est pas concernée : la connexion de l'hôte le garde éveillé.
@@ -267,7 +267,7 @@ L'application de bureau (Tauri 2 et Astro) est à la racine du dépôt, le jeu e
 | `assets/images/goofytrack-logo.svg` | Logo du menu principal |
 | `assets/audio/` | Musiques du jeu, de Teknah (menus : « Vroum Vroum » et « GALACTIV » à tour de rôle ; « WAITING » au choix des pistes, « SPACING OUT » au garage, « EMPTY » à la Boutique, « RÉSULTATS » aux résultats) ; le lecteur « En cours » du menu : `apex-music.js` |
 | `assets/tracks/` | Pistes du mod (catégorie Circuits) : liste, codes, miniatures |
-| `crates/goofy-server/`, `render.yaml` | Serveur multijoueur (codes d'invitation, mise en relation, classements des pistes du mod, comptes, tournois chrono) et son déploiement sur Render |
+| `crates/goofy-server/`, `render-rust.yaml` | Serveur multijoueur (codes d'invitation, mise en relation, classements des pistes du mod, comptes, tournois chrono) et son déploiement sur Render |
 
 ## Licence
 

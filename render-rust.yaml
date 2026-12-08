@@ -1,0 +1,27 @@
+# Serveur Rust (crates/goofy-server) : PAS encore utilisé par Render, qui lit render.yaml (encore le serveur Node de la
+# 2.31, gardé tel quel pour que le serveur en ligne ne change pas tout seul). Pour basculer : tester goofy-server avec
+# les vraies données (mêmes variables : GITHUB_TOKEN, GIST_ID, ACCOUNTS_GIST_ID…), puis remplacer render.yaml par ce
+# fichier et synchroniser le Blueprint (ou créer un nouveau service Render).
+#
+# Render blueprint for the GoofyTrack multiplayer server (see README, "Serveur multijoueur"): the Rust server of
+# crates/goofy-server, built from the Cargo workspace at the root of the repository
+services:
+  - type: web
+    name: goofytrack
+    runtime: rust
+    plan: free
+    buildCommand: cargo build --release -p goofy-server
+    startCommand: ./target/release/goofy-server
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - crates/goofy-server/**
+        - Cargo.toml
+        - Cargo.lock
+    envVars:
+      - key: ICE_SERVERS   # optional TURN servers, JSON array
+        sync: false
+      - key: GITHUB_TOKEN  # keeps the mod tracks' records and the accounts in secret gists (token with the "gist" scope)
+        sync: false
+      - key: UNLOCKS       # who owns the garage's icons, by account number: "mp4_7a:7777+42" (crates/goofy-server/src/accounts/config.rs)
+        sync: false
