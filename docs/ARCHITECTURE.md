@@ -32,6 +32,7 @@ Le jeu ne parle à Rust que par un `window.electron` de compatibilité (`shim/el
 | `package.json` | Scripts npm et version (seule source de vérité) |
 | `Cargo.toml` | Workspace Cargo (`src-tauri` et `crates/*`) |
 | `render.yaml`, `render-rust.yaml` | Render : `render.yaml` déploie encore le serveur Node de la 2.31 (serveur en ligne inchangé) ; `render-rust.yaml` déploie `goofy-server`, à mettre à la place pour basculer |
+| `sources/server/` | Serveur Node de la 2.31, gardé tel quel : c'est lui que `render.yaml` déploie. À supprimer une fois la bascule vers `goofy-server` faite et testée |
 
 ## 3. Version
 
