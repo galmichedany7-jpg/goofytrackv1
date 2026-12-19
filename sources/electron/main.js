@@ -42,7 +42,9 @@ app.on('second-instance', () => {
 });
 
 // no other page in the window: the game's own links to kodub.com (and its music's credits) open in the browser
-const EXTERNAL = url => url.startsWith('https://www.kodub.com/') || url === 'https://opengameart.org/content/sci-fi-theme-1';
+// (and the studio's Discord invite, 2.32: apex-notes.js)
+const EXTERNAL = url => url.startsWith('https://www.kodub.com/') || url === 'https://opengameart.org/content/sci-fi-theme-1'
+  || url.startsWith('https://discord.gg/') || url.startsWith('https://discord.com/invite/');
 app.on('web-contents-created', (event, contents) => {
   contents.setWindowOpenHandler(({ url }) => {
     if (EXTERNAL(url)) setImmediate(() => shell.openExternal(url));

@@ -331,7 +331,7 @@
     ['legendary', () => tr('Coffre légendaire', 'Legendary crate'), () => tr('3 cartes, dont une épique ou mieux · plus de légendaires et de mythiques', '3 cards, one epic or better · more legendaries and mythics'), '👑'],
     ['weekly', () => tr('Coffre de la semaine', 'Crate of the week'), () => tr('3 cartes, dont une rare ou mieux · gagné en bouclant la Piste de la semaine', '3 cards, one rare or better · won by finishing the Track of the Week'), '🎁'],
     ['scrap', () => tr('Recyclage', 'Recycling'), () => '', '♻️'],
-    ['bundle', () => tr('Pack Calibra de Coyotte', 'Coyotte\'s Calibra pack'), () => '', '🏎️'],
+    ['bundle', () => tr('Pack Renault R26 2006', 'Renault R26 2006 pack'), () => '', '🏎️'],
     ['secret', () => tr('Coffre secret', 'Secret crate'), () => tr('3 cartes, dont une légendaire ou mieux · gagné en jouant un tournoi spécial', '3 cards, one legendary or better · won by playing a special tournament'), '❔'],
   ];
   // the crates' colours (crateArt)
@@ -369,22 +369,26 @@
   // ---------------------------------------------------------------- À la une (2.28): a pack of the shop, featured
   // above the crates, as the home screen shows the Track of the Week: the car, its rims and its pattern, each as it
   // looks, and the pack's price (server/economy.js, BUNDLES: only the items not owned yet are added)
+  // 2.32: the Renault R26 of 2006 (its body, its livery, its wing and its rims), the icon parts that were only
+  // given until then, in place of Coyotte's Calibra (still in the crates)
   const FEATURED = {
-    key: 'calibra',
-    name: () => tr('Pack Calibra de Coyotte', 'Coyotte\'s Calibra pack'),
-    what: () => tr('L\'Opel Calibra 2.0 16V de 1996 de Coyotte, ses jantes et son bleu Ceramic Blue : les trois pièces mythiques d\'un coup.',
-      'Coyotte\'s 1996 Opel Calibra 2.0 16V, its rims and its Ceramic Blue: the three mythic parts at once.'),
-    // each item as it shows best: the Calibra in its blue on its rims, the rims close up on it, the blue on the F1
+    key: 'r26',
+    rarity: 'icon',
+    name: () => tr('Pack Renault R26 2006', 'Renault R26 2006 pack'),
+    what: () => tr('La Renault R26 championne du monde 2006 : sa carrosserie, son motif, son aileron et ses jantes, les quatre pièces icônes d\'un coup.',
+      'The 2006 world champion Renault R26: its body, its livery, its wing and its rims, the four icon parts at once.'),
+    // each item as it shows best: the R26 in its livery on its rims, the livery on the F1, its wing from behind, its rims close up
     shots: {
-      'body:4': { body: 4, pattern: 44, rims: 21, view: { position: [-1000, 550, 800], look: [0, 0.15, 0], zoom: 0.42 } },
-      'rims:21': { body: 4, pattern: 44, rims: 21, view: { position: [-1000, 150, 250], look: [0, 0.10, 1.16], zoom: 2.6 } },
-      'pattern:44': { body: 0, pattern: 44, rims: 0, view: VIEWS.body },
+      'body:2': { body: 2, pattern: 36, rims: 13, wing: 9, view: { position: [-1000, 550, 800], look: [0, 0.15, 0], zoom: 0.42 } },
+      'pattern:36': { body: 0, pattern: 36, rims: 0, view: VIEWS.pattern },
+      'wing:9': { body: 2, pattern: 36, rims: 13, wing: 9, view: VIEWS.wing },
+      'rims:13': { body: 2, pattern: 36, rims: 13, wing: 9, view: { position: [-1000, 150, 250], look: [0, 0.10, 1.16], zoom: 2.6 } },
     },
   };
-  function shotStyle({ body, pattern, rims }) {
+  function shotStyle({ body, pattern, rims, wing = 0 }) {
     const b = new Uint8Array(21);
     b.set(fromBase64(DEFAULT_STYLE));
-    b[BYTE.pattern] = pattern; b[BYTE.rims] = rims; b[BYTE.body] = body;
+    b[BYTE.pattern] = pattern; b[BYTE.rims] = rims; b[BYTE.body] = body; b[BYTE.wing] = wing;
     return toBase64(b);
   }
   async function drawShot(pic, shot, tries = 0) {
@@ -399,18 +403,20 @@
     const rule = e.rules?.bundles?.[FEATURED.key];
     if (rule == null) return false;
     const card = el(body, 'div', 'featured hero');
-    card.style.setProperty('--rarity', rarityOf('mythic').color);
+    card.style.setProperty('--rarity', rarityOf(FEATURED.rarity).color);
+    card.style.setProperty('--small', Math.max(1, rule.items.length - 1));   // the small shots, beside the main one
     const info = el(card, 'div', 'info');
     const badges = el(info, 'div', 'badges');
     el(badges, 'span', 'badge', tr('À la une', 'Featured'));
-    el(badges, 'span', 'badge kicker', tr('Pack mythique · 3 pièces', 'Mythic pack · 3 parts'));
+    el(badges, 'span', 'badge kicker', tr(`Pack ${rarityName(FEATURED.rarity).toLowerCase()} · ${rule.items.length} pièces`, `${rarityName(FEATURED.rarity)} pack · ${rule.items.length} parts`));
     el(info, 'div', 'title', FEATURED.name());
     el(info, 'div', 'what', FEATURED.what());
     const stage = el(card, 'div', 'stage');
     const mainShot = FEATURED.shots[rule.items[0]];
     if (mainShot) drawShot(el(stage, 'div', 'pic'), mainShot);
     const shots = el(card, 'div', 'shots');
-    const owned = rule.items.filter(id => e.inv.includes(id));
+    // owned: in the inventory, or (an icon) among the account's unlocks
+    const owned = rule.items.filter(id => { const it = itemOf(id); return e.inv.includes(id) || (it?.unlock != null && window.ApexRarity?.owned?.(it.kind, it.index)); });
     rule.items.forEach((id, n) => {
       const it = itemOf(id), shot = FEATURED.shots[id], have = owned.includes(id);
       const tile = el(shots, 'div', 'shot' + (n === 0 ? ' main' : '') + (have ? ' owned' : ''));
@@ -458,9 +464,60 @@
     showScene('bundle', out);           // opened as a crate is: its cards turned over one by one
   }
 
+  // ---------------------------------------------------------------- the badges of the shop (2.32): the OG badge, bought
+  // once and kept (server/economy.js, BADGE_SHOP); on the profile as the badges won are
+  const SHOP_BADGES = [
+    { key: 'og', name: () => tr('Badge OG', 'OG badge'), what: () => tr('J\'étais là aux débuts.', 'I was there from the start.') },
+  ];
+  let confirmingBadge = { key: null, until: 0 };   // the badge whose button asks for a second click
+  function renderBadgeShop(body, e) {
+    const shown = SHOP_BADGES.filter(b => e.rules?.badges?.[b.key] != null);
+    if (!shown.length) return;
+    const section = el(body, 'div', 'section');
+    el(section, 'span', 'name', tr('Badges', 'Badges'));
+    el(section, 'span', 'sub', tr('Achetés une fois, gardés pour toujours · à mettre sur votre profil', 'Bought once, kept for good · to put on your profile'));
+    const row = el(body, 'div', 'shop-badges');
+    for (const b of shown) {
+      const price = e.rules.badges[b.key].price, have = Array.isArray(e.badges) && e.badges.includes(b.key);
+      const card = el(row, 'div', 'shop-badge ' + b.key + (have ? ' owned' : ''));
+      el(el(card, 'div', 'mark'), 'b', null, 'OG');
+      const text = el(card, 'div', 'text');
+      el(text, 'div', 'title', b.name());
+      el(text, 'div', 'what', b.what());
+      const asking = !have && confirmingBadge.key === b.key && confirmingBadge.until > Date.now();
+      const buy = el(card, 'button', 'buy' + (asking ? ' asking' : ''));
+      if (!have) el(buy, 'img').src = 'images/ui/coin.svg';
+      el(buy, 'span', null, have ? tr('Déjà à vous', 'Already yours') : asking ? tr(`Confirmer · ${number(price)} GC`, `Confirm · ${number(price)} GC`) : tr(`Acheter · ${number(price)} GC`, `Buy · ${number(price)} GC`));
+      buy.disabled = have || e.coins < price;
+      if (!have && e.coins < price) el(text, 'div', 'short', tr(`Il vous manque ${number(price - e.coins)} GC`, `${number(price - e.coins)} GC short`));
+      buy.addEventListener('click', () => {
+        if (!asking) {
+          confirmingBadge = { key: b.key, until: Date.now() + 5000 };
+          render();
+          setTimeout(() => { if (confirmingBadge.key === b.key && confirmingBadge.until <= Date.now()) { confirmingBadge = { key: null, until: 0 }; render(); } }, 5100);
+          return;
+        }
+        confirmingBadge = { key: null, until: 0 };
+        buyBadge(b.key);
+      });
+    }
+  }
+  async function buyBadge(key) {
+    if (opening) return;
+    opening = true;
+    try { await window.ApexAccount.economyCall('POST', '/account/badge', { badge: key }); } catch (err) {
+      window.ApexAlert?.({ kind: 'coins', title: tr('Badge non acheté', 'Badge not bought'), text: err.message });
+    }
+    opening = false;
+    updateButton();
+    render();
+    window.ApexAccount.presence?.();   // the server's answer gives the badge to the profile, and its "Nouveau badge !"
+  }
+
   let picked = null;                   // the crate whose odds are shown (a click on it)
   function renderCrates(body, e) {
     renderFeatured(body, e);
+    renderBadgeShop(body, e);
     const section = el(body, 'div', 'section');
     el(section, 'span', 'name', tr('Coffres', 'Crates'));
     el(section, 'span', 'sub', tr('3 cartes par coffre · les communs ne sortent jamais', '3 cards a crate · commons never come out'));
@@ -1331,22 +1388,42 @@
   color: var(--apx-fg-muted, rgba(243, 245, 248, 0.62)); border-bottom: 1px solid var(--apx-line, rgba(255, 255, 255, 0.09));
 }
 #ui .apex-shop .featured + .section { margin-top: 26px; }
+/* the badges of the shop (2.32) */
+#ui .apex-shop .shop-badges + .section { margin-top: 26px; }
+#ui .apex-shop .shop-badges { display: flex; flex-wrap: wrap; gap: 14px; }
+#ui .apex-shop .shop-badge {
+  display: flex; align-items: center; gap: 20px; flex: 1 1 520px; padding: 16px 22px 16px 16px; border-radius: 18px;
+  background: linear-gradient(100deg, rgba(40, 32, 6, 0.85), rgba(10, 12, 17, 0.88) 55%);
+  box-shadow: inset 0 0 0 1px rgba(247, 194, 26, 0.45), 0 14px 32px rgba(0, 0, 0, 0.3);
+}
+#ui .apex-shop .shop-badge .mark {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 92px; height: 64px; border-radius: 12px;
+  background: linear-gradient(160deg, #3a3a3a 0%, #111 55%, #000 100%); box-shadow: inset 0 0 0 2px #f7c21a, 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+#ui .apex-shop .shop-badge .mark b { font-size: 30px; font-weight: 900; letter-spacing: 0.1em; color: #f7c21a; }
+#ui .apex-shop .shop-badge .text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+#ui .apex-shop .shop-badge .title { font-size: 22px; font-weight: 900; }
+#ui .apex-shop .shop-badge .what { font-size: 15px; font-style: italic; color: var(--apx-fg-muted, rgba(243, 245, 248, 0.62)); }
+#ui .apex-shop .shop-badge .short { font-size: 13px; font-weight: 700; color: #f7c21a; }
+#ui .apex-shop .shop-badge button.buy { flex: none; min-width: 170px; font-size: 16px; padding: 11px 22px; }
+#ui .apex-shop .shop-badge button.buy.asking { color: #1a1300; background: linear-gradient(180deg, #ffe27a, #f7c21a); box-shadow: 0 8px 22px rgba(247, 194, 26, 0.35); }
+#ui .apex-shop .shop-badge.owned .mark { opacity: 0.6; }
 #ui .apex-shop .featured {
   display: flex; align-items: stretch; gap: 26px; padding: 18px 26px 18px 18px; border-radius: 22px;
   background: radial-gradient(ellipse 60% 90% at 0% 50%, color-mix(in srgb, var(--rarity) 20%, transparent), transparent 70%),
     linear-gradient(100deg, rgba(20, 9, 59, 0.85), rgba(10, 12, 17, 0.88) 60%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rarity) 55%, transparent), 0 0 34px color-mix(in srgb, var(--rarity) 18%, transparent), 0 18px 40px rgba(0, 0, 0, 0.35);
 }
-#ui .apex-shop .featured .shots { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; flex: 0 0 56%; }
+#ui .apex-shop .featured .shots { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: repeat(var(--small, 2), 1fr); gap: 10px; flex: 0 0 56%; }
 #ui .apex-shop .featured .shot {
   position: relative; overflow: hidden; border-radius: 14px; background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02) 70%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-#ui .apex-shop .featured .shot.main { grid-row: span 2; }
+#ui .apex-shop .featured .shot.main { grid-row: span var(--small, 2); }
 #ui .apex-shop .featured .shot .pic { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 118px; font-size: 34px; }
 #ui .apex-shop .featured .shot .pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
 #ui .apex-shop .featured .shot .pic { aspect-ratio: auto; }   /* the whole screen wide: its height set by the small shots, not its width */
-#ui .apex-shop .featured .shot:not(.main) .pic { height: clamp(110px, 15vh, 170px); }
+#ui .apex-shop .featured .shot:not(.main) .pic { height: clamp(80px, calc(30vh / var(--small, 2)), 170px); }
 #ui .apex-shop .featured .shot.main .pic { position: absolute; inset: 0; height: auto; }
 #ui .apex-shop .featured .shot:not(.main) .pic img { object-fit: cover; }
 #ui .apex-shop .featured .shot .label {

@@ -17,6 +17,17 @@ _jour mois année de la sortie (affichée par le jeu à côté du numéro)_
 **Mise à jour** : ce qu'il faut faire pour passer à cette version (rebuild, serveur…).
 -->
 
+## V2.32 : le Pack Renault R26, le badge OG et le Discord de KSV Studios
+
+_19 décembre 2026_
+
+**Nouveautés**
+- **Le Pack Renault R26 2006 à la une de la Boutique**, à la place du Pack Calibra : la carrosserie, le motif, l'aileron et les jantes de la Renault R26 championne du monde 2006, les quatre pièces icônes d'un coup pour **5000 GC** (si vous en avez déjà une partie, le pack vous donne celles qui manquent). La Calibra, ses jantes et son bleu sortent toujours des coffres.
+- **Nouveau badge OG** : « J'étais là aux débuts. », en vente dans la **Boutique** pour **1000 GC** (nouvelle section Badges, sous le pack à la une). Acheté une fois, il est gardé pour toujours et se met sur votre profil comme les autres badges.
+- **Rejoignez-nous sur Discord** : au lancement du jeu, une fenêtre annonce **GoofyTrack 3.00, dès janvier 2027** (nouveau moteur graphique, nouveaux circuits, nouvelles voitures) et invite à rejoindre le Discord du studio.
+
+**Mise à jour** : mise à jour par le lanceur (le jeu se reconstruit), et **redéploiement du serveur sur Render** pour le pack R26 et le badge OG.
+
 ## V2.31 : Refonte complète de l'UX/UI et mode manette
 
 _8 décembre 2026_

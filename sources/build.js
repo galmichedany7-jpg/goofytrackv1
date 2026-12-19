@@ -118,6 +118,7 @@ fs.mkdirSync(path.join(APP, 'images', 'ui'), { recursive: true });
 for (const icon of fs.readdirSync(path.join(__dirname, 'images', 'ui'))) fs.copyFileSync(path.join(__dirname, 'images', 'ui', icon), path.join(APP, 'images', 'ui', icon));   // the garage's Wing tab
 fs.copyFileSync(path.join(__dirname, 'images', 'body.svg'), path.join(APP, 'images', 'body.svg'));   // the garage's Body tab
 fs.copyFileSync(path.join(__dirname, 'images', 'crate_stands.jpg'), path.join(APP, 'images', 'crate_stands.jpg'));   // the crates' scene: the Monaco GP pits (apex-economy.js)
+fs.copyFileSync(path.join(__dirname, 'images', 'discord_300.jpg'), path.join(APP, 'images', 'discord_300.jpg'));   // the Discord window's F1 (apex-notes.js, 3.00 announcement)
 // The desktop app: our own (electron/), in place of the one of PolyTrack's archive
 fs.mkdirSync(path.join(APP, 'electron'), { recursive: true });
 for (const file of ['main.js', 'preload.js']) fs.copyFileSync(path.join(__dirname, 'electron', file), path.join(APP, 'electron', file));

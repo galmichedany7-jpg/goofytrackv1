@@ -173,7 +173,8 @@
   function owned(kind, index) {
     const p = ITEMS[kind]?.[index];
     if (p == null) return true;
-    if (p.unlock != null) return (window.ApexAccount?.unlocks ?? []).includes(p.unlock);
+    // an icon: unlocked by the account, or bought on its own (2.32: the R26 pack of the shop puts its parts in the inventory)
+    if (p.unlock != null) return (window.ApexAccount?.unlocks ?? []).includes(p.unlock) || (window.ApexAccount?.inventory ?? []).includes(kind + ':' + index);
     if (p.rarity === 'common') return true;
     const inventory = window.ApexAccount?.inventory;
     return inventory == null || inventory.includes(kind + ':' + index);
@@ -184,7 +185,7 @@
   // how an unlockable item is won, by its unlock
   const HOW = {
     mp4_7a: () => tr('À gagner : premier tournoi GoofyTrack', 'To win: the first GoofyTrack tournament'),
-    r26: () => tr('À gagner : tournoi ou événement GoofyTrack', 'To win: a GoofyTrack tournament or event'),
+    r26: () => tr('Dans le Pack Renault R26 2006 de la Boutique', 'In the Shop\'s Renault R26 2006 pack'),
   };
   // a car style as the game saves it (base64url): byte 1 is the pattern
   function ofStyle(style) {

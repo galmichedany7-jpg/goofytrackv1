@@ -60,6 +60,13 @@ const CHESTS = {
 // (bought once: it cannot be bought again when all are owned)
 const BUNDLES = {
   calibra: { price: 5000, items: ['body:4', 'rims:21', 'pattern:44'] },   // Coyotte's Calibra, its rims and its Ceramic Blue
+  // 2.32, the one featured (apex-economy.js, FEATURED): the 2006 Renault R26, its four icon parts; an account that
+  // has the r26 unlock (UNLOCKS, POST /account/unlock) already owns them all
+  r26: { price: 5000, items: ['body:2', 'pattern:36', 'wing:9', 'rims:13'] },
+};
+// the badges sold in the shop (2.32): bought once, kept for good (the account's badges, accounts.js badgesOf)
+const BADGE_SHOP = {
+  og: { price: 1000 },                                   // OG: "J'étais là aux débuts."
 };
 const RANK = ['common', 'rare', 'veryRare', 'epic', 'legendary', 'mythic', 'icon'];
 const PITY_EPIC = 10, PITY_LEGENDARY = 40;              // an epic or better at the 10th item at the latest, a legendary at the 40th
@@ -83,7 +90,7 @@ function loadCatalogue() {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'catalogue.json'), 'utf8')); } catch { return []; }
 }
 
-function createEconomy({ catalogue = loadCatalogue(), officialTracks = new Set(), weekly = () => null, log = console.log } = {}) {
+function createEconomy({ catalogue = loadCatalogue(), officialTracks = new Set(), weekly = () => null, hasUnlock = () => false, log = console.log } = {}) {
   const items = new Map(catalogue.map(i => [i.id, i]));
   // what a crate can give, by rarity
   const pool = {};
@@ -98,7 +105,8 @@ function createEconomy({ catalogue = loadCatalogue(), officialTracks = new Set()
     e.login ??= { day: null, streak: 0 };
     if (e.today?.day !== day()) e.today = { day: day(), races: 0, client: 0, records: 0 };
     e.maps ??= []; e.paid ??= []; e.races ??= []; e.news ??= [];
-    e.dups ??= {};                                      // the copies drawn again, by item: { 'pattern:12': 2 }
+    e.dups ??= {};
+    e.badges ??= [];                                    // the badges bought (BADGE_SHOP)                                      // the copies drawn again, by item: { 'pattern:12': 2 }
     // once (RESET): the items won before are taken back, everyone starts again from the commons (but KEEP; the
     // icons are the account's unlocks, apart)
     if (e.reset !== RESET) {
@@ -137,10 +145,10 @@ function createEconomy({ catalogue = loadCatalogue(), officialTracks = new Set()
   // what the game shows: the balance, the items, the prices
   function state(a) {
     const e = ecoOf(a);
-    return { coins: e.coins, frags: FRAGMENTS_ON ? e.frags : 0, free: e.free, secret: e.secret, dups: e.dups, daily: Date.now() >= dailyNext(e), dailyNext: dailyNext(e), weekDone: weekDone(e), inv: e.inv, streak: e.login.streak, starter: !!e.starter,
+    return { coins: e.coins, frags: FRAGMENTS_ON ? e.frags : 0, free: e.free, secret: e.secret, dups: e.dups, badges: e.badges, daily: Date.now() >= dailyNext(e), dailyNext: dailyNext(e), weekDone: weekDone(e), inv: e.inv, streak: e.login.streak, starter: !!e.starter,
       today: { races: e.today.races, client: e.today.client, records: e.today.records },
       pity: { epic: PITY_EPIC - e.pity.e, legendary: PITY_LEGENDARY - e.pity.l },
-      rules: { chests: CHESTS, bundles: BUNDLES, odds: ODDS, scrap: SCRAP, scrapOdds: SCRAP_ODDS, making: FRAGMENTS_ON, fragments: FRAGMENTS, craft: CRAFT, clientCap: CLIENT_CAP, racesFull: RACES_FULL, racesHalf: RACES_HALF, recordsCap: RECORDS_CAP } };
+      rules: { chests: CHESTS, bundles: BUNDLES, badges: BADGE_SHOP, odds: ODDS, scrap: SCRAP, scrapOdds: SCRAP_ODDS, making: FRAGMENTS_ON, fragments: FRAGMENTS, craft: CRAFT, clientCap: CLIENT_CAP, racesFull: RACES_FULL, racesHalf: RACES_HALF, recordsCap: RECORDS_CAP } };
   }
   // the gains since the game last asked, to announce (and forgotten)
   function news(a) {
@@ -327,7 +335,8 @@ function createEconomy({ catalogue = loadCatalogue(), officialTracks = new Set()
   function bundle(a, body) {
     const key = String(body.bundle || ''), b = BUNDLES[key], e = ecoOf(a);
     if (b == null) return [400, { error: 'no such pack' }];
-    const missing = b.items.filter(id => items.has(id) && !owns(a, id));
+    // an icon is owned too through its unlock (the account's, accounts.js unlocksOf)
+    const missing = b.items.filter(id => items.has(id) && !owns(a, id) && !(items.get(id).unlock && hasUnlock(a, items.get(id).unlock)));
     if (!missing.length) return [409, { error: 'owned', ...state(a) }];
     if (e.coins < b.price) return [402, { error: 'not enough', ...state(a) }];
     e.coins -= b.price;
@@ -335,6 +344,18 @@ function createEconomy({ catalogue = loadCatalogue(), officialTracks = new Set()
     log(`economy: #${a.id} bought the ${key} pack: ${missing.join(', ')}`);
     return [200, { items: missing.map(id => ({ id, rarity: items.get(id).rarity, duplicate: false })), ...state(a) }];
   }
+  // a badge of the shop bought (BADGE_SHOP): once
+  function buyBadge(a, body) {
+    const key = String(body.badge || ''), b = BADGE_SHOP[key], e = ecoOf(a);
+    if (b == null) return [400, { error: 'no such badge' }];
+    if (e.badges.includes(key)) return [409, { error: 'owned', ...state(a) }];
+    if (e.coins < b.price) return [402, { error: 'not enough', ...state(a) }];
+    e.coins -= b.price;
+    e.badges.push(key);
+    log(`economy: #${a.id} bought the ${key} badge`);
+    return [200, { badge: key, ...state(a) }];
+  }
+  const badgesBought = a => ecoOf(a).badges.filter(b => BADGE_SHOP[b] != null);
   // SCRAP copies of an item mixed into one card: better odds than a crate's, at least the rarity of the item
   function scrap(a, body) {
     const e = ecoOf(a), id = String(body.item || ''), item = items.get(id);
@@ -399,7 +420,7 @@ function createEconomy({ catalogue = loadCatalogue(), officialTracks = new Set()
   const tradable = id => { const i = items.get(id); return i != null && !i.unlock && !i.reward && ODDS[i.rarity] != null; };
   const pay = (a, coins, reason, more) => credit(a, coins, reason, more);
 
-  return { ecoOf, state, news, login, badges, finish, record, tournament, race, chest, bundle, scrap, craft, starter, isItem, give, gift, items: () => catalogue.length, item, tradable, owns, pay };
+  return { ecoOf, state, news, login, badges, finish, record, tournament, race, chest, bundle, buyBadge, badgesBought, scrap, craft, starter, isItem, give, gift, items: () => catalogue.length, item, tradable, owns, pay };
 }
 
 module.exports = { createEconomy };

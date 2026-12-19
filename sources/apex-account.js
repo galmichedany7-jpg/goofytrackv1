@@ -705,6 +705,7 @@
     try { out = await call(method, path, body, acc.session); } catch (e) {
       if (e.status === 402) throw new HttpError(402, tr('Pas assez de GC.', 'Not enough GC.'));
       if (e.status === 409 && path === '/account/bundle') throw new HttpError(409, tr('Vous avez déjà toutes les pièces de ce pack.', 'You already own every part of this pack.'));
+      if (e.status === 409 && path === '/account/badge') throw new HttpError(409, tr('Vous avez déjà ce badge.', 'You already own this badge.'));
       if (e.status === 409 && path === '/account/chest') throw new HttpError(409, tr('Coffre régulier déjà ouvert : revenez dans un moment.', 'Regular crate already opened: come back in a while.'));
       throw e;
     }
@@ -1347,7 +1348,10 @@
   })[family.kind];
   const earnedCounted = () => COUNTED_BADGES.flatMap(f => { const best = familyCount(f); return f.tiers.filter(t => best >= t.n * f.unit).map(t => f.kind + ':' + t.n); });
   const trackName = id => MOD_TRACKS.find(t => t.id === id)?.name || tr('un circuit du mod', 'a mod circuit');
+  // the OG badge (2.32): sold in the Boutique (apex-economy.js, server/economy.js BADGE_SHOP), kept once bought
+  const OG = 'og';
   function badgeInfo(id) {
+    if (id === OG) return { label: tr('OG · J\'étais là aux débuts.', 'OG · I was there from the start.'), name: 'OG', og: true };
     if (id === 'creator') return { label: tr('Co-créateur de GoofyTrack', 'GoofyTrack co-creator') };
     if (id === 'vip') return { label: tr('VIP de GoofyTrack', 'GoofyTrack VIP') };
     for (const family of COUNTED_BADGES) {
@@ -1444,6 +1448,13 @@
         mark.title = info.label;
         continue;
       }
+      // the OG badge: its two letters, gold on black
+      if (info.og) {
+        const pill = el(parent, 'span', 'badge-km og');
+        el(pill, 'b', null, 'OG');
+        pill.title = info.label;
+        continue;
+      }
       // a count: its icon (a road, a stopwatch) and the number, in the tier's colour
       if (info.tier) {
         const pill = el(parent, 'span', 'badge-km ' + info.tier.tone);
@@ -1494,7 +1505,7 @@
   }
   // a badge the team gives (VIP_IDS of the server): announced the same way, once, when the server first says it
   // (the next presence after the game starts, the server having been changed meanwhile)
-  const GIVEN_BADGES = ['vip'];
+  const GIVEN_BADGES = ['vip', OG];   // and the OG badge (2.32), bought in the Boutique
   function checkGivenBadges(owned) {
     const seen = readJson(SEEN_KEY), known = Array.isArray(seen) ? seen : [];
     const fresh = (owned || []).filter(id => GIVEN_BADGES.includes(id) && !known.includes(id));
@@ -1516,6 +1527,7 @@
     const given = STATUS.includes(id);
     el(text, 'div', 'title', given ? tr('Nouveau statut !', 'New status!') : tr('Nouveau badge !', 'New badge!'));
     el(text, 'div', 'name', info.name ?? info.label);
+    if (info.og) el(text, 'div', 'sub', tr('J\'étais là aux débuts. Mettez-le sur votre profil', 'I was there from the start. Put it on your profile'));
     if (given) el(text, 'div', 'sub', tr('Offert par l\'équipe GoofyTrack : affiché d\'office à côté de votre nom', 'Given by the GoofyTrack team: always shown next to your name'));
     const done = info.tier ? doneText(info.family, info.tier.n) : null;
     if (info.tier) el(text, 'div', 'sub', account != null
@@ -1660,7 +1672,7 @@
   function renderBadgeWall(body) {
     const owned = ownedBadges(), picked = pickedBadges();
     const PLACES = ['p1', 'p2', 'p3'];
-    const all = [...COUNTED_BADGES.flatMap(f => f.tiers.map(t => f.kind + ':' + t.n)), ...PODIUM_TRACKS.flatMap(t => PLACES.map(p => p + ':' + t.id))];
+    const all = [OG, ...COUNTED_BADGES.flatMap(f => f.tiers.map(t => f.kind + ':' + t.n)), ...PODIUM_TRACKS.flatMap(t => PLACES.map(p => p + ':' + t.id))];
     if (account == null) el(body, 'p', 'hint', tr('Connectez-vous à un compte GoofyTrack pour gagner des badges et les afficher à côté de votre nom.', 'Log in to a GoofyTrack account to earn badges and show them next to your name.'));
     else {
       const head = el(body, 'div', 'badge-count');
@@ -1683,6 +1695,19 @@
       if (won) b.addEventListener('click', () => pick(id));
       return { b, won, on };
     };
+
+    // the OG badge (2.32): sold in the Boutique
+    {
+      el(body, 'h3', null, tr('Pionnier', 'Pioneer'));
+      const wall = el(body, 'div', 'badge-wall');
+      const { b, won, on } = slot(wall, OG, 'badge-tile');
+      badgeMarks(el(b, 'div', 'mark'), [OG]);
+      const text = el(b, 'div', 'text');
+      el(text, 'div', 'name', 'OG');
+      el(text, 'div', 'how', tr('J\'étais là aux débuts.', 'I was there from the start.'));
+      if (!won) el(text, 'div', 'how', tr('En vente dans la Boutique · 1000 GC', 'For sale in the Shop · 1000 GC'));
+      if (on) el(text, 'div', 'shown', tr('Sur votre profil', 'On your profile'));
+    }
 
     // the counted badges, a section per family, with a gauge up to each tier not won yet
     for (const family of COUNTED_BADGES) {
@@ -2807,6 +2832,7 @@
 #ui .badge-km.blue { background: linear-gradient(160deg, #a9cdff 0%, #2f7bff 45%, #1546a8 100%); }
 #ui .badge-km.purple { background: linear-gradient(160deg, #d6bcff 0%, #9b5cff 45%, #5a2bb3 100%); }
 #ui .badge-km.gold { background: linear-gradient(160deg, #ffe58a 0%, #f2c230 45%, #c48f0a 100%); color: #2a1d02; text-shadow: none; }
+#ui .badge-km.og { padding: 0 7px; background: linear-gradient(160deg, #3a3a3a 0%, #111 55%, #000 100%); color: #f7c21a; box-shadow: inset 0 0 0 1px #f7c21a, 0 1px 3px rgba(0, 0, 0, 0.4); letter-spacing: 0.08em; }
 #ui .badge-km.red { background: linear-gradient(160deg, #ffa3a3 0%, #e00a14 45%, #8f070c 100%); }
 #ui .badge-km.world { background: linear-gradient(120deg, #2bb673, #2f7bff 35%, #9b5cff 60%, #ff5fa8 80%, #f7c21a); animation: apx-world-glow 2.8s ease-in-out infinite; }
 /* the TGV record: the V150's silver, steel blue and violet, a light running along it */

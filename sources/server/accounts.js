@@ -35,7 +35,8 @@
 //   GET  /account/economy                            -> the balance, the items owned, the crates' rules
 //   POST /account/chest     { type }                 -> { items, ...balance }   a crate opened ('paddock', 'gp', 'weekly')
 //   POST /account/craft     { item }                 -> { item, ...balance }    an item made with fragments (off)
-//   POST /account/bundle    { bundle }               -> { items, ...balance }   a pack of the shop bought ('calibra')
+//   POST /account/bundle    { bundle }               -> { items, ...balance }   a pack of the shop bought ('r26', 'calibra')
+//   POST /account/badge     { badge }                -> { badge, ...balance }   a badge of the shop bought ('og', 2.32)
 //   POST /account/scrap     { item }                 -> { items, ...balance }   3 copies of an item mixed into a card
 //   POST /account/race      { uid, kind, special, grid, seconds, standings }   a race between players finished (apex-room.js)
 //   POST /account/finish    { trackId }              -> { gained, ...balance }  a track finished alone (apex-hud.js)
@@ -176,7 +177,7 @@ function createAccounts({ githubToken = process.env.GITHUB_TOKEN, gistId = proce
   // the Goofy Coins (economy.js): the official tracks pay the first time they are finished
   let officialTracks = [];
   try { officialTracks = JSON.parse(fs.readFileSync(path.join(__dirname, 'official_tracks.json'), 'utf8')); } catch {}
-  const economy = createEconomy({ officialTracks: new Set(officialTracks), weekly, log });
+  const economy = createEconomy({ officialTracks: new Set(officialTracks), weekly, log, hasUnlock: (a, item) => unlocksOf(a).includes(item) });
   // the Marché (2.29, market.js): its listings are kept with the sellers' accounts
   const market = createMarket({
     all: () => [...accounts].map(([key, account]) => ({ key, account })),
@@ -499,7 +500,7 @@ function createAccounts({ githubToken = process.env.GITHUB_TOKEN, gistId = proce
   // the badges a player owns now: the statuses, the counted badges, and 'p1:<trackId>', 'p2:…', 'p3:…' while they hold
   // that place on a circuit of PODIUM_TRACKS (a place on any circuit of the mod still opens the bronze, silver and
   // gold frames, frameOf)
-  const badgesOf = a => [...(CREATOR_IDS.has(a.id) ? ['creator'] : []), ...(isVip(a) ? ['vip'] : []),
+  const badgesOf = a => [...(CREATOR_IDS.has(a.id) ? ['creator'] : []), ...(isVip(a) ? ['vip'] : []), ...economy.badgesBought(a),
     ...Object.entries(COUNTED_BADGES).flatMap(([kind, c]) => c.tiers.filter(n => (a[c.count] || 0) >= n * c.unit).map(n => kind + ':' + n)),
     ...podiumOfAccount(a).filter(p => PODIUM_TRACKS.has(p.trackId)).map(p => 'p' + p.position + ':' + p.trackId)];
   // the frame picked, if the badges or places it needs are still owned (else none: the game shows its default)
@@ -804,7 +805,7 @@ function createAccounts({ githubToken = process.env.GITHUB_TOKEN, gistId = proce
       if (route === 'GET /account/rankings') return getRankings(req, url.searchParams);
       const routes = ['GET /account/save', 'PUT /account/save', 'POST /account/logout', 'POST /account/presence', 'GET /account/friends', 'POST /account/friends',
         'POST /account/password', 'POST /account/recovery', 'POST /account/unlock',
-        'GET /account/economy', 'POST /account/chest', 'POST /account/bundle', 'POST /account/craft', 'POST /account/scrap', 'POST /account/race', 'POST /account/finish', 'POST /account/starter', 'POST /account/coins',
+        'GET /account/economy', 'POST /account/chest', 'POST /account/bundle', 'POST /account/badge', 'POST /account/craft', 'POST /account/scrap', 'POST /account/race', 'POST /account/finish', 'POST /account/starter', 'POST /account/coins',
         'GET /account/market', 'POST /account/market'];
       if (!routes.includes(route)) return [404, { error: 'not found' }];
       const s = sessionOf(req);
@@ -824,7 +825,7 @@ function createAccounts({ githubToken = process.env.GITHUB_TOKEN, gistId = proce
       if (route === 'POST /account/coins') return giveCoins(s, body);
       if (route === 'POST /account/market') return market.post(s.account, s.key, body);
       // the coins: the account is saved when they change
-      const coins = { 'POST /account/chest': economy.chest, 'POST /account/bundle': economy.bundle, 'POST /account/craft': economy.craft, 'POST /account/scrap': economy.scrap, 'POST /account/finish': economy.finish, 'POST /account/starter': economy.starter }[route];
+      const coins = { 'POST /account/chest': economy.chest, 'POST /account/bundle': economy.bundle, 'POST /account/badge': economy.buyBadge, 'POST /account/craft': economy.craft, 'POST /account/scrap': economy.scrap, 'POST /account/finish': economy.finish, 'POST /account/starter': economy.starter }[route];
       if (coins) { const out = coins(s.account, body); if (out[0] === 200) changed(s.key); return out; }
       if (route === 'POST /account/race') return economy.race(s.account, body, accountById, changed);
       return putSave(s, body);
